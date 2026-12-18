@@ -220,12 +220,13 @@
   .top-block{
     position:relative;overflow:hidden;
     color:var(--floral-white);
-    border-radius:0 0 var(--radius-panel) var(--radius-panel);
     background:
       radial-gradient(60rem 34rem at 82% 30%, rgba(255,136,17,.34), transparent 62%),
       radial-gradient(40rem 26rem at 4% 0%, rgba(244,208,111,.14), transparent 60%),
       linear-gradient(170deg, #43376b 0%, var(--space-indigo) 45%, var(--indigo-deep) 100%);
   }
+  /* soft fade from the dark hero into the cream page below */
+  .top-block::after{content:'';display:block;height:clamp(120px,16vw,220px);background:linear-gradient(180deg,rgba(42,34,69,0) 0%,rgba(255,248,240,.35) 55%,var(--bg) 100%);}
   .hero{padding:clamp(8.5rem,16vh,11rem) 0 clamp(3.5rem,7vw,5.5rem);}
   .hero .wrap{display:flex;align-items:flex-end;justify-content:space-between;gap:3rem;}   /* bricks sit low, right above the arrow */
   .hero-copy{max-width:640px;}
@@ -348,8 +349,10 @@
   }
 
   /* ---------- mission ---------- */
+  .intro{padding-top:clamp(1.5rem,3vw,2.5rem);}   /* the hero's fade already gives breathing room */
   .intro-grid{display:grid;grid-template-columns:1.1fr 0.9fr;gap:4rem;align-items:center;}
   .intro h2{max-width:16ch;margin-bottom:1.75rem;}
+  .intro h2.underlined::after{content:'';display:block;width:88px;height:5px;border-radius:3px;background:var(--princeton-orange);margin-top:1rem;}
   .intro h2 em{color:var(--princeton-orange);}
   .intro p{font-size:1.05rem;max-width:62ch;color:var(--ink-soft);margin-bottom:1.05rem;}
   .photo-frame{border-radius:var(--radius);overflow:hidden;box-shadow:0 30px 50px -28px rgba(57,47,90,.55);}
@@ -403,10 +406,63 @@
   /* ---------- story (pinned photo + filling timeline) ---------- */
   .story{border-top:1px solid var(--line);}
   .story-grid{display:grid;grid-template-columns:0.9fr 1.1fr;gap:4.5rem;align-items:start;}
-  .story-intro{display:flex;align-items:flex-end;justify-content:space-between;gap:1.5rem 2rem;flex-wrap:wrap;}
-  .story-intro h2{max-width:16ch;}
-  .story-toggle .icon{transition:transform .35s var(--ease);}
-  .story.open .story-toggle .icon{transform:rotate(180deg);}
+  .story-intro h2{margin-bottom:1.75rem;}
+  /* the big clickable "hear our story" card */
+  .story-card{
+    all:unset;box-sizing:border-box;cursor:pointer;position:relative;overflow:hidden;
+    display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:1.25rem 1.75rem;
+    width:100%;padding:1.6rem clamp(1.25rem,3vw,2.25rem) 1.4rem;border-radius:24px;
+    color:var(--floral-white);
+    background:
+      radial-gradient(30rem 14rem at 100% 0%,rgba(255,136,17,.28),transparent 65%),
+      linear-gradient(120deg,var(--space-indigo),var(--indigo-deep));
+    box-shadow:0 24px 44px -28px rgba(42,34,69,.8);
+    transition:transform .3s var(--ease),box-shadow .3s var(--ease);
+  }
+  .story-card:hover{transform:translateY(-3px);box-shadow:0 30px 52px -26px rgba(42,34,69,.85);}
+  .story-card:focus-visible{outline:3px solid var(--princeton-orange);outline-offset:4px;}
+  /* LEGO-stud texture */
+  .story-card::before{content:'';position:absolute;inset:0;pointer-events:none;opacity:.6;
+    background:radial-gradient(circle,rgba(255,248,240,.07) 4px,transparent 5px) 0 0/26px 26px;}
+  /* light sweep across the card */
+  .story-card::after{content:'';position:absolute;top:0;bottom:0;left:-40%;width:30%;pointer-events:none;
+    background:linear-gradient(100deg,transparent,rgba(255,248,240,.12),transparent);transform:skewX(-18deg);
+    animation:sweep 5s ease-in-out infinite;}
+  @keyframes sweep{0%,55%{left:-40%;}85%,100%{left:120%;}}
+  .sc-play{position:relative;width:60px;height:60px;border-radius:50%;display:grid;place-items:center;
+    background:var(--princeton-orange);color:var(--indigo-deep);box-shadow:0 10px 24px -8px rgba(255,136,17,.8);}
+  .sc-play::after{content:'';position:absolute;inset:-6px;border-radius:50%;border:2px solid rgba(255,136,17,.6);animation:ping 2.2s ease-out infinite;}
+  @keyframes ping{0%{transform:scale(.9);opacity:1;}100%{transform:scale(1.45);opacity:0;}}
+  .sc-play .icon{width:24px;height:24px;transition:transform .35s var(--ease);}
+  .story.open .sc-play .icon{transform:rotate(180deg);}
+  .story.open .sc-play::after{animation:none;opacity:0;}
+  .sc-text{display:grid;gap:.25rem;position:relative;}
+  .sc-kick{font-size:.74rem;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--jasmine);}
+  .sc-title{font-family:var(--serif);font-size:clamp(1.7rem,3.2vw,2.4rem);line-height:1.05;}
+  .sc-hint{font-size:.86rem;color:rgba(255,248,240,.65);display:none;}
+  /* five chapter stops with a little brick hopping along them */
+  .sc-track{grid-column:1 / -1;position:relative;height:58px;margin:.4rem 6px 0;}
+  .sc-line{position:absolute;left:0;right:0;top:24px;height:3px;border-radius:2px;background:rgba(255,248,240,.15);}
+  .sc-line::after{content:'';position:absolute;left:0;top:0;bottom:0;width:0;border-radius:2px;
+    background:linear-gradient(90deg,var(--jasmine),var(--princeton-orange));animation:fill 6s linear infinite;}
+  @keyframes fill{0%,8%{width:0;}20%,30%{width:25%;}40%,50%{width:50%;}60%,70%{width:75%;}80%,94%{width:100%;}100%{width:100%;opacity:0;}}
+  .sc-stop{position:absolute;top:18px;width:15px;height:15px;margin-left:-7.5px;border-radius:50%;
+    background:var(--indigo-deep);border:3px solid rgba(255,248,240,.35);}
+  .sc-stop span{position:absolute;top:22px;left:50%;transform:translateX(-50%);white-space:nowrap;
+    font-size:.72rem;font-weight:500;color:rgba(255,248,240,.7);}
+  .sc-stop:nth-child(2){left:0;}.sc-stop:nth-child(3){left:25%;}.sc-stop:nth-child(4){left:50%;}.sc-stop:nth-child(5){left:75%;}.sc-stop:nth-child(6){left:100%;}
+  .sc-stop:nth-child(2) span{left:0;transform:none;}.sc-stop:nth-child(6) span{left:auto;right:0;transform:none;}
+  .sc-brick{position:absolute;top:0;left:0;width:22px;height:13px;margin-left:-11px;animation:travel 6s cubic-bezier(.5,0,.5,1) infinite;}
+  .sc-brick i{position:absolute;inset:0;border-radius:3px;background:var(--princeton-orange);animation:hop 1.2s ease-in-out infinite;}
+  .sc-brick i::before,.sc-brick i::after{content:'';position:absolute;top:-4px;width:6px;height:4px;border-radius:1px 1px 0 0;background:inherit;}
+  .sc-brick i::before{left:3px;}.sc-brick i::after{right:3px;}
+  @keyframes travel{0%,8%{left:0;opacity:1;}20%,30%{left:25%;}40%,50%{left:50%;}60%,70%{left:75%;}80%,94%{left:100%;opacity:1;}100%{left:100%;opacity:0;}}
+  @keyframes hop{0%,50%{transform:translateY(0);}75%{transform:translateY(-14px) rotate(-8deg);}100%{transform:translateY(0);}}
+  @media (max-width:640px){
+    .story-card{grid-template-columns:auto 1fr;}
+    .sc-stop span{display:none;}
+    .sc-track{height:36px;}
+  }
   /* the story itself slides open below the button */
   .story-body{display:grid;grid-template-rows:0fr;transition:grid-template-rows .7s var(--ease);}
   .story.open .story-body{grid-template-rows:1fr;}
@@ -662,6 +718,18 @@
     margin-bottom:clamp(4.5rem,9vw,7rem);
   }
   .newsletter-grid{display:grid;grid-template-columns:1.05fr 0.95fr;gap:3.5rem;align-items:center;}
+  .nl-head{display:flex;align-items:flex-end;justify-content:space-between;gap:1.5rem 2.5rem;flex-wrap:wrap;}
+  .nl-head .lede{max-width:52ch;}
+  .nl-toggle{padding:1rem 1.5rem;font-size:1rem;}
+  .nl-toggle .chev{transition:transform .35s var(--ease);}
+  .newsletter.open .nl-toggle .chev{transform:rotate(180deg);}
+  .nl-open-grid{padding-top:2.5rem;align-items:start;}
+  /* shared click-to-open behaviour */
+  .drop-body{display:grid;grid-template-rows:0fr;transition:grid-template-rows .7s var(--ease);}
+  .open > .drop-body{grid-template-rows:1fr;}
+  .drop-inner{min-height:0;overflow:hidden;opacity:0;transition:opacity .5s ease;}
+  .open > .drop-body > .drop-inner{opacity:1;transition-delay:.15s;}
+  .opened > .drop-body > .drop-inner{overflow:visible;}
   .newsletter h2{max-width:15ch;}
   .newsletter h2 em{color:var(--jasmine);}
   .newsletter .lede{color:rgba(255,248,240,.8);}
@@ -823,7 +891,6 @@
         <div class="tuition" id="tuition">
           <div class="tuition-top">
             <div class="tuition-num stat-num" data-count="113396" data-from="25000" data-prefix="$">$113,396</div>
-            <span class="tuition-up"><svg class="icon"><use href="#i-trend"/></svg>and rising</span>
           </div>
           <div class="tuition-label">Average cost of in-state college tuition over 4 years, before aid</div>
           <svg class="tuition-chart" viewBox="0 0 420 222" role="img" aria-labelledby="tcTitle tcDesc">
@@ -905,7 +972,7 @@
 <section class="intro" id="mission">
   <div class="wrap intro-grid">
     <div class="reveal">
-      <h2>Mission Statement</h2>
+      <h2 class="underlined">Mission Statement</h2>
       <p>Bricks Scholarships is a network of FIRST alumni on a mission to award merit-based scholarships to graduating FIRST students who demonstrate the motivation, capability, and drive to further their education.</p>
       <p>Merit-based means our scholarships are awarded based on a student's initiative, ideas and achievements. We evaluate candidates through a combination of a short assessment, a personal essay, and a video submission, giving us a well-rounded view of who they are and how they want to make an impact on their communities and the world.</p>
       <p>With your team's help, we collect neglected and formerly used FLL sets, Mindstorms, and game pieces, then use them as the capital for an investment fund. The fund is structured as a tax-exempt entity under a 502 nonprofit investment pool, creating a sustainable, self-sufficient source of scholarship funding in perpetuity.</p>
@@ -958,11 +1025,22 @@
 
 <section class="story" id="story">
   <div class="wrap story-intro">
-    <div>
-      <h2>The story of three brothers and too many LEGOs</h2>
-    </div>
-    <button class="btn btn-dark story-toggle" type="button" id="storyToggle" aria-expanded="false" aria-controls="storyBody">
-      <span class="story-toggle-text">Click to hear our story</span><svg class="icon"><use href="#i-chevron"/></svg>
+    <h2>The story of three brothers and too many LEGOs</h2>
+    <button class="story-card" type="button" id="storyToggle" aria-expanded="false" aria-controls="storyBody">
+      <span class="sc-play"><svg class="icon"><use href="#i-chevron"/></svg></span>
+      <span class="sc-text">
+        <span class="sc-kick">5 chapters</span>
+        <span class="sc-title story-toggle-text">Click to hear our story</span>
+      </span>
+      <span class="sc-track" aria-hidden="true">
+        <span class="sc-line"></span>
+        <span class="sc-stop"><span>The Early Years</span></span>
+        <span class="sc-stop"><span>Moving Up</span></span>
+        <span class="sc-stop"><span>High School</span></span>
+        <span class="sc-stop"><span>Hidden LEGOs</span></span>
+        <span class="sc-stop"><span>Today</span></span>
+        <span class="sc-brick"><i></i></span>
+      </span>
     </button>
   </div>
   <div class="story-body" id="storyBody">
@@ -1210,6 +1288,65 @@
   </div>
 </section>
 
+<section class="newsletter panel on-dark" id="newsletter">
+  <div class="wrap">
+    <div class="nl-head">
+      <div>
+        <p class="kicker">Monthly Newsletter</p>
+        <h2>Stay in the loop.</h2>
+        <p class="lede">Join our newsletter to get a short monthly update on where the bricks are going, how the fund is growing, and what's coming next for scholarship applications.</p>
+      </div>
+      <button class="btn btn-primary nl-toggle" type="button" id="newsletterToggle" aria-expanded="false" aria-controls="newsletterBody">
+        <svg class="icon"><use href="#i-news"/></svg><span class="nl-toggle-text">Join the newsletter</span><svg class="icon chev"><use href="#i-chevron"/></svg>
+      </button>
+    </div>
+  </div>
+  <div class="drop-body" id="newsletterBody">
+  <div class="drop-inner">
+  <div class="wrap newsletter-grid nl-open-grid">
+    <div>
+      <ul class="newsletter-points">
+        <li><svg class="icon"><use href="#i-check"/></svg>Donation pickups and the teams behind them</li>
+        <li><svg class="icon"><use href="#i-check"/></svg>Progress on the fund and the 2029 scholarships</li>
+        <li><svg class="icon"><use href="#i-check"/></svg>Ways to get involved, from volunteering to spreading the word</li>
+      </ul>
+    </div>
+    <form class="newsletter-form" id="newsletterForm" data-list="Newsletter" data-subject="Newsletter signup" data-success="You're on the list! Look for our next update at the start of the month.">
+      <div class="form-title">Join the newsletter</div>
+      <label>First name
+        <input type="text" name="name" autocomplete="given-name" placeholder="Optional">
+      </label>
+      <label>Email
+        <input type="email" name="email" autocomplete="email" placeholder="you@example.com" required>
+      </label>
+      <input type="text" name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <button class="btn btn-primary" type="submit"><svg class="icon"><use href="#i-news"/></svg>Subscribe</button>
+      <p class="fine">One email a month. Unsubscribe anytime.</p>
+      <p class="form-status" role="status"></p>
+    </form>
+  </div>
+  </div>
+  </div>
+</section>
+
+<section class="share" id="share">
+  <div class="wrap-narrow">
+    <div class="card share-card reveal">
+      <p class="kicker">Share with a friend</p>
+      <h2>Know a team with LEGOs in the closet?</h2>
+      <p class="lede">Pass this along to a coach, mentor, or student. Every team that hears about us is another closet of forgotten bricks with a future.</p>
+      <div class="share-actions">
+        <button class="btn btn-primary" type="button" id="shareNative" hidden><svg class="icon"><use href="#i-share"/></svg>Share</button>
+        <button class="btn btn-outline" type="button" id="shareCopy"><svg class="icon"><use href="#i-link"/></svg>Copy link</button>
+        <a class="btn btn-outline" id="shareEmail" href="#"><svg class="icon"><use href="#i-mail"/></svg>Email</a>
+        <a class="btn btn-outline" id="shareText" href="#"><svg class="icon"><use href="#i-message"/></svg>Text</a>
+        <a class="btn btn-outline" id="shareLinkedIn" href="#" target="_blank" rel="noopener"><svg class="icon"><use href="#i-users"/></svg>LinkedIn</a>
+      </div>
+      <p class="share-status" id="shareStatus" role="status"></p>
+    </div>
+  </div>
+</section>
+
 <section class="faq" id="faq">
   <div class="wrap-narrow">
     <p class="kicker">Got a question for us?</p>
@@ -1260,52 +1397,6 @@
         <summary>How can I get involved if I don't have FLL sets to donate?<svg class="icon"><use href="#i-chevron"/></svg></summary>
         <p>Reach out below! We're always looking for volunteers, mentors, and partners to help spread the word or support the fund in other ways.</p>
       </details>
-    </div>
-  </div>
-</section>
-
-<section class="newsletter panel on-dark" id="newsletter">
-  <div class="wrap newsletter-grid">
-    <div class="reveal">
-      <p class="kicker">Monthly Newsletter</p>
-      <h2>Stay in the loop, <em></em>.</h2>
-      <p class="lede">Join our newsletter to get a short monthly update on where the bricks are going, how the fund is growing, and what's coming next for scholarship applications.</p>
-      <ul class="newsletter-points">
-        <li><svg class="icon"><use href="#i-check"/></svg>Donation pickups and the teams behind them</li>
-        <li><svg class="icon"><use href="#i-check"/></svg>Progress on the fund and the 2029 scholarships</li>
-        <li><svg class="icon"><use href="#i-check"/></svg>Ways to get involved, from volunteering to spreading the word</li>
-      </ul>
-    </div>
-    <form class="newsletter-form reveal d1" id="newsletterForm" data-list="Newsletter" data-subject="Newsletter signup" data-success="You're on the list! Look for our next update at the start of the month.">
-      <div class="form-title">Join the newsletter</div>
-      <label>First name
-        <input type="text" name="name" autocomplete="given-name" placeholder="Optional">
-      </label>
-      <label>Email
-        <input type="email" name="email" autocomplete="email" placeholder="you@example.com" required>
-      </label>
-      <input type="text" name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
-      <button class="btn btn-primary" type="submit"><svg class="icon"><use href="#i-news"/></svg>Subscribe</button>
-      <p class="fine">One email a month. Unsubscribe anytime.</p>
-      <p class="form-status" role="status"></p>
-    </form>
-  </div>
-</section>
-
-<section class="share" id="share">
-  <div class="wrap-narrow">
-    <div class="card share-card reveal">
-      <p class="kicker">Share with a friend</p>
-      <h2>Know a team with LEGOs in the closet?</h2>
-      <p class="lede">Pass this along to a coach, mentor, or student. Every team that hears about us is another closet of forgotten bricks with a future.</p>
-      <div class="share-actions">
-        <button class="btn btn-primary" type="button" id="shareNative" hidden><svg class="icon"><use href="#i-share"/></svg>Share</button>
-        <button class="btn btn-outline" type="button" id="shareCopy"><svg class="icon"><use href="#i-link"/></svg>Copy link</button>
-        <a class="btn btn-outline" id="shareEmail" href="#"><svg class="icon"><use href="#i-mail"/></svg>Email</a>
-        <a class="btn btn-outline" id="shareText" href="#"><svg class="icon"><use href="#i-message"/></svg>Text</a>
-        <a class="btn btn-outline" id="shareLinkedIn" href="#" target="_blank" rel="noopener"><svg class="icon"><use href="#i-users"/></svg>LinkedIn</a>
-      </div>
-      <p class="share-status" id="shareStatus" role="status"></p>
     </div>
   </div>
 </section>
@@ -1370,9 +1461,9 @@
         <a href="#donate">Donate</a>
         <a href="#apply">Applications</a>
         <a href="#volunteer">Volunteer</a>
-        <a href="#faq">FAQ</a>
         <a href="#newsletter">Newsletter</a>
         <a href="#share">Share</a>
+        <a href="#faq">FAQ</a>
         <a href="#contact">Contact</a>
       </div>
       <div class="footer-fine">
@@ -1484,6 +1575,26 @@
     if (location.hash === '#story') setOpen(true);
   })();
 
+  /* ---- Newsletter: click to open the signup ---- */
+  (function(){
+    var sec = document.getElementById('newsletter'), btn = document.getElementById('newsletterToggle');
+    if (!sec || !btn) return;
+    var label = btn.querySelector('.nl-toggle-text'), t = null;
+    function setOpen(open, focus){
+      sec.classList.toggle('open', open);
+      btn.setAttribute('aria-expanded', String(open));
+      label.textContent = open ? 'Close' : 'Join the newsletter';
+      clearTimeout(t); sec.classList.remove('opened');
+      if (open) t = setTimeout(function(){
+        sec.classList.add('opened');
+        if (focus) { var f = sec.querySelector('input[name="email"]'); if (f) f.focus({preventScroll:true}); }
+      }, reduceMotion ? 0 : 750);
+    }
+    btn.addEventListener('click', function(){ setOpen(!sec.classList.contains('open'), true); });
+    document.querySelectorAll('a[href="#newsletter"]').forEach(function(a){ a.addEventListener('click', function(){ setOpen(true); }); });
+    if (location.hash === '#newsletter') setOpen(true);
+  })();
+
   /* ---- goal arrow: draws itself down once it scrolls into view ---- */
   var goalArt = document.getElementById('goalArt');
   if (goalArt) {
@@ -1514,7 +1625,11 @@
     });
     var contact = document.getElementById('contact');
     var newsletter = document.getElementById('newsletter');
-    if (newsletter && newsletter.getBoundingClientRect().top <= line) current = -1;
+    var faqSec = document.getElementById('faq');
+    var pastNews = newsletter && newsletter.getBoundingClientRect().top <= line;
+    var atFaq = faqSec && faqSec.getBoundingClientRect().top <= line;
+    var pastContact = contact && contact.getBoundingClientRect().top <= line;
+    if ((pastNews && !atFaq) || pastContact) current = -1;
     pillLinks.forEach(function(a, i){
       var on = i === current;
       a.classList.toggle('active', on);
