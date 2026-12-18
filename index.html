@@ -437,7 +437,7 @@
   .story.open .sc-play .icon{transform:rotate(180deg);}
   .story.open .sc-play::after{animation:none;opacity:0;}
   .sc-text{display:grid;gap:.25rem;position:relative;}
-  .sc-kick{font-size:.74rem;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--jasmine);}
+  .sc-kick{font-size:clamp(.9rem,1.4vw,1.02rem);font-weight:600;letter-spacing:.01em;color:var(--jasmine);}
   .sc-title{font-family:var(--serif);font-size:clamp(1.7rem,3.2vw,2.4rem);line-height:1.05;}
   .sc-hint{font-size:.86rem;color:rgba(255,248,240,.65);display:none;}
   /* five chapter stops with a little brick hopping along them */
@@ -708,7 +708,30 @@
   details.faq-card[open] summary .icon{transform:rotate(180deg);}
   details.faq-card p{margin:0 1.5rem 1.4rem;max-width:64ch;color:var(--ink-soft);font-size:0.98rem;}
 
-  /* ---------- newsletter ---------- */
+  /* ---------- newsletter: small floating box ---------- */
+  .nl-box{
+    position:fixed;right:20px;bottom:20px;z-index:40;width:min(300px,calc(100vw - 32px));
+    padding:1rem 1.05rem 1.05rem;border-radius:18px;
+    background:var(--floral-white);color:var(--space-indigo);
+    border:1px solid var(--line);box-shadow:0 22px 44px -18px rgba(42,34,69,.5);
+    opacity:0;transform:translateY(16px) scale(.97);pointer-events:none;
+    transition:opacity .35s ease,transform .45s var(--ease);
+  }
+  .nl-box.show{opacity:1;transform:none;pointer-events:auto;}
+  .nl-box[hidden]{display:block;}               /* kept in the page; visibility handled by .show */
+  .nl-top{display:flex;align-items:center;gap:.55rem;font-size:.92rem;padding-right:1.5rem;}
+  .nl-ic{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:#fff0d9;color:#d96a00;}
+  .nl-ic .icon{width:16px;height:16px;}
+  .nl-copy{font-size:.82rem;line-height:1.45;color:var(--ink-soft);margin:.55rem 0 .7rem;}
+  .nl-form{display:grid;grid-template-columns:1fr auto;gap:.45rem;}
+  .nl-form input[type=email]{padding:.6rem .75rem;font-size:.88rem;border-radius:10px;}
+  .nl-form .btn{padding:.6rem .85rem;font-size:.84rem;border-radius:10px;}
+  .nl-form .form-status{grid-column:1 / -1;margin:0;font-size:.78rem;min-height:0;color:var(--ink-soft);}
+  .nl-x{all:unset;cursor:pointer;position:absolute;top:.55rem;right:.7rem;width:24px;height:24px;border-radius:50%;
+    display:grid;place-items:center;font-size:1.15rem;line-height:1;color:rgba(57,47,90,.55);}
+  .nl-x:hover{background:rgba(57,47,90,.08);color:var(--space-indigo);}
+  .nl-x:focus-visible{outline:2px solid var(--princeton-orange);outline-offset:2px;}
+  @media (max-width:520px){ .nl-box{right:12px;bottom:12px;} }
   .newsletter{
     color:var(--floral-white);
     background:
@@ -1025,11 +1048,10 @@
 
 <section class="story" id="story">
   <div class="wrap story-intro">
-    <h2>The story of three brothers and too many LEGOs</h2>
     <button class="story-card" type="button" id="storyToggle" aria-expanded="false" aria-controls="storyBody">
       <span class="sc-play"><svg class="icon"><use href="#i-chevron"/></svg></span>
       <span class="sc-text">
-        <span class="sc-kick">5 chapters</span>
+        <span class="sc-kick">The story of three brothers and too many LEGOs</span>
         <span class="sc-title story-toggle-text">Click to hear our story</span>
       </span>
       <span class="sc-track" aria-hidden="true">
@@ -1288,47 +1310,6 @@
   </div>
 </section>
 
-<section class="newsletter panel on-dark" id="newsletter">
-  <div class="wrap">
-    <div class="nl-head">
-      <div>
-        <p class="kicker">Monthly Newsletter</p>
-        <h2>Stay in the loop.</h2>
-        <p class="lede">Join our newsletter to get a short monthly update on where the bricks are going, how the fund is growing, and what's coming next for scholarship applications.</p>
-      </div>
-      <button class="btn btn-primary nl-toggle" type="button" id="newsletterToggle" aria-expanded="false" aria-controls="newsletterBody">
-        <svg class="icon"><use href="#i-news"/></svg><span class="nl-toggle-text">Join the newsletter</span><svg class="icon chev"><use href="#i-chevron"/></svg>
-      </button>
-    </div>
-  </div>
-  <div class="drop-body" id="newsletterBody">
-  <div class="drop-inner">
-  <div class="wrap newsletter-grid nl-open-grid">
-    <div>
-      <ul class="newsletter-points">
-        <li><svg class="icon"><use href="#i-check"/></svg>Donation pickups and the teams behind them</li>
-        <li><svg class="icon"><use href="#i-check"/></svg>Progress on the fund and the 2029 scholarships</li>
-        <li><svg class="icon"><use href="#i-check"/></svg>Ways to get involved, from volunteering to spreading the word</li>
-      </ul>
-    </div>
-    <form class="newsletter-form" id="newsletterForm" data-list="Newsletter" data-subject="Newsletter signup" data-success="You're on the list! Look for our next update at the start of the month.">
-      <div class="form-title">Join the newsletter</div>
-      <label>First name
-        <input type="text" name="name" autocomplete="given-name" placeholder="Optional">
-      </label>
-      <label>Email
-        <input type="email" name="email" autocomplete="email" placeholder="you@example.com" required>
-      </label>
-      <input type="text" name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
-      <button class="btn btn-primary" type="submit"><svg class="icon"><use href="#i-news"/></svg>Subscribe</button>
-      <p class="fine">One email a month. Unsubscribe anytime.</p>
-      <p class="form-status" role="status"></p>
-    </form>
-  </div>
-  </div>
-  </div>
-</section>
-
 <section class="share" id="share">
   <div class="wrap-narrow">
     <div class="card share-card reveal">
@@ -1473,6 +1454,19 @@
   </footer>
 </div>
 
+<!-- Newsletter: a small box that slides in on the right while visitors are on Applications and Volunteer -->
+<aside class="nl-box" id="newsletter" aria-label="Monthly newsletter" hidden>
+  <button class="nl-x" type="button" id="nlClose" aria-label="Close newsletter box">&times;</button>
+  <div class="nl-top"><span class="nl-ic"><svg class="icon"><use href="#i-news"/></svg></span><strong>Monthly newsletter</strong></div>
+  <p class="nl-copy">One short update a month on the bricks, the fund and the 2029 scholarships.</p>
+  <form id="newsletterForm" class="nl-form" data-list="Newsletter" data-subject="Newsletter signup" data-success="You're on the list! Look for our next update at the start of the month.">
+    <input type="email" name="email" autocomplete="email" placeholder="you@example.com" aria-label="Email address" required>
+    <input type="text" name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <button class="btn btn-primary" type="submit">Subscribe</button>
+    <p class="form-status" role="status"></p>
+  </form>
+</aside>
+
 <script>
 (function(){
   /* ============================================================
@@ -1575,24 +1569,34 @@
     if (location.hash === '#story') setOpen(true);
   })();
 
-  /* ---- Newsletter: click to open the signup ---- */
+  /* ---- Newsletter box: slides in while Applications or Volunteer is on screen ---- */
   (function(){
-    var sec = document.getElementById('newsletter'), btn = document.getElementById('newsletterToggle');
-    if (!sec || !btn) return;
-    var label = btn.querySelector('.nl-toggle-text'), t = null;
-    function setOpen(open, focus){
-      sec.classList.toggle('open', open);
-      btn.setAttribute('aria-expanded', String(open));
-      label.textContent = open ? 'Close' : 'Join the newsletter';
-      clearTimeout(t); sec.classList.remove('opened');
-      if (open) t = setTimeout(function(){
-        sec.classList.add('opened');
-        if (focus) { var f = sec.querySelector('input[name="email"]'); if (f) f.focus({preventScroll:true}); }
-      }, reduceMotion ? 0 : 750);
+    var box = document.getElementById('newsletter');
+    if (!box) return;
+    var dismissed = false, pinned = false, inView = {};
+    try { dismissed = sessionStorage.getItem('nlClosed') === '1'; } catch (e) {}
+    function update(){
+      var any = Object.keys(inView).some(function(k){ return inView[k]; });
+      box.classList.toggle('show', pinned || (any && !dismissed));
     }
-    btn.addEventListener('click', function(){ setOpen(!sec.classList.contains('open'), true); });
-    document.querySelectorAll('a[href="#newsletter"]').forEach(function(a){ a.addEventListener('click', function(){ setOpen(true); }); });
-    if (location.hash === '#newsletter') setOpen(true);
+    ['apply','volunteer'].forEach(function(id){
+      var el = document.getElementById(id); if (!el) return;
+      if (!hasIO) { inView[id] = true; return; }
+      new IntersectionObserver(function(entries){ inView[id] = entries[0].isIntersecting; update(); }, { threshold: 0.15 }).observe(el);
+    });
+    update();
+    document.getElementById('nlClose').addEventListener('click', function(){
+      dismissed = true; pinned = false;
+      try { sessionStorage.setItem('nlClosed', '1'); } catch (e) {}
+      update();
+    });
+    // the footer's "Newsletter" link brings the box up wherever you are
+    document.querySelectorAll('a[href="#newsletter"]').forEach(function(a){
+      a.addEventListener('click', function(e){
+        e.preventDefault(); pinned = true; dismissed = false; update();
+        var f = box.querySelector('input[type=email]'); if (f) setTimeout(function(){ f.focus(); }, 300);
+      });
+    });
   })();
 
   /* ---- goal arrow: draws itself down once it scrolls into view ---- */
@@ -1624,9 +1628,9 @@
       if (sec && sec.getBoundingClientRect().top <= line) current = i;
     });
     var contact = document.getElementById('contact');
-    var newsletter = document.getElementById('newsletter');
+    var shareSec = document.getElementById('share');
     var faqSec = document.getElementById('faq');
-    var pastNews = newsletter && newsletter.getBoundingClientRect().top <= line;
+    var pastNews = shareSec && shareSec.getBoundingClientRect().top <= line;
     var atFaq = faqSec && faqSec.getBoundingClientRect().top <= line;
     var pastContact = contact && contact.getBoundingClientRect().top <= line;
     if ((pastNews && !atFaq) || pastContact) current = -1;
