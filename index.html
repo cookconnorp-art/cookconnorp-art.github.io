@@ -481,8 +481,10 @@
       linear-gradient(170deg,var(--space-indigo),var(--indigo-deep));
   }
   .team h2{margin-bottom:3rem;}
-  .team-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem;align-items:start;}
-  .member-card{text-align:center;padding:2.25rem 1.75rem;}
+  .team-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem;align-items:stretch;}
+  .member-card{text-align:center;padding:2.25rem 1.75rem;display:flex;flex-direction:column;align-items:center;}
+  .member-card .member-bio{align-self:stretch;}
+  .member-card .member-tags{margin-top:auto;padding-top:1.25rem;}   /* tags + LinkedIn sit at the bottom of every card */
   .member-photo{width:104px;height:104px;border-radius:50%;overflow:hidden;margin:0 auto 1.4rem;border:2px solid rgba(255,248,240,.25);}
   .member-photo img{width:100%;height:100%;object-fit:cover;}
   .member-name{font-family:var(--serif);font-size:1.7rem;line-height:1.1;color:var(--floral-white);}
@@ -495,8 +497,8 @@
     border-bottom:1px solid rgba(244,208,111,.5);
   }
   .link-btn:hover{border-color:var(--jasmine);}
-  .link-btn[hidden]{display:none;}
-  .member-tags{display:flex;flex-wrap:wrap;gap:0.45rem;justify-content:center;margin-top:1.25rem;}
+  .link-btn[hidden]{display:inline-block;visibility:hidden;}   /* keeps the space so all cards line up */
+  .member-tags{display:flex;flex-wrap:wrap;gap:0.45rem;justify-content:center;}
   .member-tags span{font-size:0.74rem;font-weight:500;padding:0.28rem 0.7rem;border-radius:999px;border:1px solid var(--line-light);color:rgba(255,248,240,.85);}
   /* LinkedIn buttons keep their hover shimmer */
   .member-linkedin{
@@ -757,6 +759,29 @@
   details.faq-card summary .icon{color:var(--princeton-orange);transition:transform .25s ease;}
   details.faq-card[open] summary .icon{transform:rotate(180deg);}
   details.faq-card p{margin:0 1.5rem 1.4rem;max-width:64ch;color:var(--ink-soft);font-size:0.98rem;}
+
+  /* ---------- "become part of the team?" pop-up ---------- */
+  .team-pop{
+    position:fixed;right:20px;bottom:20px;z-index:41;width:min(310px,calc(100vw - 32px));
+    display:grid;grid-template-columns:auto 1fr;gap:.2rem .8rem;align-items:center;
+    padding:1rem 1.1rem 1.05rem;border-radius:18px;
+    background:var(--floral-white);color:var(--space-indigo);
+    border:1px solid var(--line);box-shadow:0 22px 44px -18px rgba(42,34,69,.55);
+    opacity:0;transform:translateY(16px) scale(.97);pointer-events:none;
+    transition:opacity .35s ease,transform .45s var(--ease);
+  }
+  .team-pop.show{opacity:1;transform:none;pointer-events:auto;}
+  .team-pop[hidden]{display:grid;}
+  .tp-ic{grid-row:1 / span 2;width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:#fff0d9;color:#d96a00;}
+  .tp-ic .icon{width:22px;height:22px;}
+  .tp-q{font-weight:600;font-size:.95rem;line-height:1.3;padding-right:1.2rem;}
+  .tp-go{all:unset;cursor:pointer;justify-self:start;display:inline-flex;align-items:center;gap:.35rem;
+    font-size:.86rem;font-weight:600;color:#d96a00;}
+  .tp-go .icon{width:16px;height:16px;transition:transform .2s ease;}
+  .tp-go:hover .icon{transform:translateX(3px);}
+  .tp-go:focus-visible{outline:2px solid var(--princeton-orange);outline-offset:3px;border-radius:4px;}
+  .team-pop .nl-x{top:.5rem;right:.6rem;}
+  @media (max-width:520px){ .team-pop{right:12px;bottom:12px;} }
 
   /* ---------- newsletter: small floating box ---------- */
   .nl-box{
@@ -1531,6 +1556,14 @@
   </footer>
 </div>
 
+<!-- Pop-up while scrolling through Our Team -->
+<aside class="team-pop" id="teamPop" aria-label="Join the team" hidden>
+  <button class="nl-x" type="button" id="teamPopClose" aria-label="Close">&times;</button>
+  <span class="tp-ic"><svg class="icon"><use href="#i-users"/></svg></span>
+  <div class="tp-q">Do you want to become part of the team?</div>
+  <button class="tp-go" type="button" id="teamPopGo">Become a member <svg class="icon"><use href="#i-arrow"/></svg></button>
+</aside>
+
 <!-- Newsletter: a small box that slides in on the right while visitors are on Applications and Volunteer -->
 <aside class="nl-box" id="newsletter" aria-label="Monthly newsletter" hidden>
   <button class="nl-x" type="button" id="nlClose" aria-label="Close newsletter box">&times;</button>
@@ -1644,6 +1677,29 @@
       a.addEventListener('click', function(){ setOpen(true); });
     });
     if (location.hash === '#story') setOpen(true);
+  })();
+
+  /* ---- "become part of the team?" pop-up: shows while Our Team is on screen, once per visit ---- */
+  (function(){
+    var pop = document.getElementById('teamPop'), team = document.getElementById('team');
+    if (!pop || !team) return;
+    var done = false, t = null;
+    try { done = sessionStorage.getItem('teamPopDone') === '1'; } catch (e) {}
+    function finish(){ done = true; pop.classList.remove('show'); try { sessionStorage.setItem('teamPopDone','1'); } catch (e) {} }
+    if (hasIO) {
+      new IntersectionObserver(function(entries){
+        clearTimeout(t);
+        if (done) return;
+        if (entries[0].isIntersecting) t = setTimeout(function(){ pop.classList.add('show'); }, 900);   // a short pause once they've started reading
+        else pop.classList.remove('show');
+      }, { threshold: 0.35 }).observe(team);
+    }
+    document.getElementById('teamPopClose').addEventListener('click', finish);
+    document.getElementById('teamPopGo').addEventListener('click', function(){
+      finish();
+      var v = document.getElementById('volunteer');
+      if (v) v.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+    });
   })();
 
   /* ---- Newsletter box: slides in while Applications or Volunteer is on screen ---- */
