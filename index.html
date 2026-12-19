@@ -744,12 +744,12 @@
   .volunteer{--stud:48px;--bh:70px;}
   /* the play area: a LEGO baseplate the bricks live on */
   .help-stage{position:relative;height:clamp(380px,42vw,470px);border-radius:22px;overflow:hidden;touch-action:pan-y;
-    background:radial-gradient(circle,rgba(57,47,90,.07) 5px,transparent 6px) 0 0/24px 24px,#fff;
-    border:1px solid var(--line);box-shadow:inset 0 -14px 0 rgba(57,47,90,.05);}
+    background:#fff;border:1px solid var(--line);}
   .help-tools{position:absolute;top:14px;right:14px;z-index:8;display:flex;gap:.5rem;}
   .help-tools .btn{padding:.6rem 1rem;font-size:.86rem;}
   .help-tools .icon{width:16px;height:16px;}
-  .help-hint{position:absolute;left:18px;top:18px;z-index:7;max-width:46%;font-size:.84rem;color:var(--ink-soft);pointer-events:none;}
+  .help-hint{position:absolute;left:18px;top:18px;z-index:7;max-width:46%;font-size:.84rem;color:var(--ink-soft);pointer-events:none;transition:opacity .4s ease;}
+  .help-hint.gone{opacity:0;}
   .hw-layer{position:absolute;inset:0;z-index:6;filter:drop-shadow(0 5px 0 rgba(0,0,0,.16));}
   .hw-layer .hb{position:absolute;left:0;top:0;cursor:grab;touch-action:none;will-change:transform;transition:filter .2s ease;}
   .hw-layer .hb.held{cursor:grabbing;filter:brightness(1.07);}
@@ -764,13 +764,15 @@
   .hb .hb-studs i{flex:1;margin:0 calc(var(--stud) * .17);border-radius:5px 5px 0 0;background:var(--c);
     box-shadow:inset 0 -3px 0 rgba(0,0,0,.14),inset 0 2px 0 rgba(255,255,255,.3);}
   .hb.label:focus-visible{outline:3px solid var(--space-indigo);outline-offset:3px;}
-  .help-desc{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:1rem 1.25rem;max-width:820px;margin:2rem auto 0;
-    padding:1.2rem 1.4rem;border-radius:18px;background:#fff;border:1px solid var(--line);box-shadow:0 14px 30px -24px rgba(57,47,90,.5);}
-  .hd-chip{width:44px;height:30px;border-radius:5px;background:var(--hc,rgba(57,47,90,.12));box-shadow:inset 0 -5px 0 rgba(0,0,0,.14);position:relative;}
+  .help-play{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:1.5rem;align-items:stretch;}
+  .help-desc{display:flex;flex-direction:column;align-items:flex-start;gap:1rem;
+    padding:1.6rem 1.5rem;border-radius:18px;background:#fff;border:1px solid var(--line);box-shadow:0 14px 30px -24px rgba(57,47,90,.5);}
+  .hd-chip{flex:none;margin-top:6px;width:44px;height:30px;border-radius:5px;background:var(--hc,rgba(57,47,90,.12));box-shadow:inset 0 -5px 0 rgba(0,0,0,.14);position:relative;}
   .hd-chip::before{content:'';position:absolute;left:8px;right:8px;top:-6px;height:7px;border-radius:3px 3px 0 0;
     background:linear-gradient(90deg,var(--hc,rgba(57,47,90,.12)) 0 35%,transparent 35% 65%,var(--hc,rgba(57,47,90,.12)) 65%);}
   .hd-title{display:block;font-size:1.05rem;color:var(--space-indigo);}
   .hd-body{font-size:.95rem;color:var(--ink-soft);margin-top:.15rem;}
+  .hd-go{margin-top:auto;}
   .help-desc.swap .hd-text{animation:hdIn .4s var(--ease);}
   @keyframes hdIn{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:none;}}
   @media (max-width:700px){
@@ -778,8 +780,7 @@
     .help-hint{max-width:none;right:18px;top:64px;}
     .help-stage{height:460px;}
     .hb{font-size:.78rem;padding:8px 8px 12px;}
-    .help-desc{grid-template-columns:auto 1fr;}
-    .hd-go{grid-column:1 / -1;justify-self:start;}
+    .help-play{grid-template-columns:1fr;gap:1.25rem;}
   }
 
   /* ---------- FAQ ---------- */
@@ -1426,6 +1427,7 @@
     </div>
     <!-- Help wall: each <li> below becomes a labelled brick. Add, remove or reword them here. -->
     <ul class="help-list" id="helpList" hidden><li data-title="Pickup &amp; Logistics">Help coordinate pickups and drop-offs with donating teams in your area.</li><li data-title="Sorting &amp; Cleaning">Sort, wash and count donated bricks and parts so they&#x27;re ready to become capital for the fund.</li><li data-title="Spread the Word">Talk to teams at competitions and events about donating their old sets, and encourage students to apply for the scholarship.</li><li data-title="Event Booths">Staff a Bricks Scholarships table at FLL, FTC and FRC events, collect donations and answer questions.</li><li data-title="Social Media &amp; Photos">Take photos at pickups and events, and help us share the story on social media.</li><li data-title="Scholarship Reviewers">FIRST alumni and mentors: help read essays and watch video submissions during the review season.</li><li data-title="Grant Writing &amp; Partnerships">Reach out to companies, foundations and sponsors, and help write applications for outside support.</li><li data-title="More than just LEGOs">Once we become a non-profit we will start accepting business donations to help increase our scope.</li><li data-title="Fund Operations">Lend a hand with the administrative and financial side of running the fund.</li><li data-title="Web &amp; Tech">Help keep the website, signup forms and newsletter running smoothly.</li></ul>
+    <div class="help-play">
     <div class="help-stage" id="helpStage" role="group" aria-label="Ways you can help: LEGO bricks you can move and click together">
       <div class="help-tools">
         <button type="button" class="btn btn-outline" id="helpBuild"><svg class="icon"><use href="#i-brick"/></svg><span>Build it for me</span></button>
@@ -1436,6 +1438,7 @@
       <span class="hd-chip"></span>
       <div class="hd-text"><strong class="hd-title">Pick a brick</strong><p class="hd-body">Click any brick in the wall to see how you could help.</p></div>
       <a class="btn btn-primary hd-go" href="#contact" data-interest="Volunteering" hidden>I can help with this <svg class="icon"><use href="#i-arrow"/></svg></a>
+    </div>
     </div>
   </div>
 </section>
@@ -1902,6 +1905,7 @@
       if(lastTap.p===p&&now-lastTap.t<350&&Math.hypot(q[0]-lastTap.x,q[1]-lastTap.y)<24)detach(p);   // double-click: pull it off
       lastTap={p:p,t:now,x:q[0],y:q[1]};
       show(el);                                                     // grabbing a brick shows its job straight away
+      var hintEl=stage.querySelector('.help-hint');if(hintEl)hintEl.classList.add('gone');   // first move: the tip goes away
       var b=p.body,o=centre(b,p),dx=q[0]-o[0],dy=q[1]-o[1],c=Math.cos(b.a),s=Math.sin(b.a);
       grab={p:p,id:e.pointerId,lx:dx*c+dy*s,ly:-dx*s+dy*c,tx:q[0],ty:q[1]};
       p.body.parts.forEach(function(x){x.el.classList.add('held');});frontOrder(p.body);
