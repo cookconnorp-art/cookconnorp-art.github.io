@@ -242,6 +242,11 @@
     color:var(--floral-white);
   }
   h1.hero-headline em{color:var(--jasmine);}
+  /* rotating headline: all lines share one cell so the tallest sets the height and nothing below jumps */
+  h1.hero-headline{display:grid;}
+  .hl{grid-area:1/1;opacity:0;transform:translateY(.35em);filter:blur(6px);transition:opacity .7s ease,transform .8s var(--ease),filter .7s ease;}
+  .hl.on{opacity:1;transform:none;filter:none;}
+  .hl.out{opacity:0;transform:translateY(-.35em);filter:blur(6px);}
   .hero-sub{margin-top:1.75rem;max-width:50ch;font-size:1.13rem;color:rgba(255,248,240,.84);}
   .hero-actions{display:flex;flex-wrap:wrap;gap:0.8rem;margin-top:2.25rem;}
   .hero-art{flex:none;width:min(360px,34vw);}
@@ -1012,7 +1017,7 @@
   <header class="hero">
     <div class="wrap">
       <div class="hero-copy">
-        <h1 class="hero-headline">A <em>college fund</em>, built from forgotten bricks.</h1>
+        <h1 class="hero-headline" id="heroLines"><span class="hl on">A <em>college fund</em>, built from forgotten bricks.</span><span class="hl" aria-hidden="true">A <em>scholarship</em>, built from old robot kits.</span><span class="hl" aria-hidden="true">A <em>future</em>, built from old FLL sets.</span><span class="hl" aria-hidden="true">A <em>degree</em>, built from donated bricks.</span></h1>
         <p class="hero-sub">Bricks Scholarships turns retired FLL robotics sets into a self-sustaining scholarship fund for graduating FIRST students who have the motivation and drive to further their education.</p>
         <div class="hero-actions">
           <a class="btn btn-primary" href="#donate">Donate bricks <svg class="icon"><use href="#i-arrow"/></svg></a>
@@ -1601,8 +1606,8 @@
 <aside class="team-pop" id="teamPop" aria-label="Join the team" hidden>
   <button class="nl-x" type="button" id="teamPopClose" aria-label="Close">&times;</button>
   <span class="tp-ic"><svg class="icon"><use href="#i-users"/></svg></span>
-  <div class="tp-q">Want to see yourself on this page?<span class="tp-sub">Send us an email and tell us a bit about you.</span></div>
-  <a class="tp-go" id="teamPopGo" href="mailto:brickscholarships.org@gmail.com?subject=I%27d%20like%20to%20join%20the%20Bricks%20Scholarships%20team">Email us <svg class="icon"><use href="#i-mail"/></svg></a>
+  <div class="tp-q">Want to see yourself on this page?<span class="tp-sub">Get in touch and tell us a bit about you.</span></div>
+  <a class="tp-go" id="teamPopGo" href="#contact">Contact us <svg class="icon"><use href="#i-arrow"/></svg></a>
 </aside>
 
 <!-- Newsletter: a small box that slides in on the right while visitors are on Applications and Volunteer -->
@@ -1725,8 +1730,8 @@
     var pop = document.getElementById('teamPop'), team = document.getElementById('team');
     if (!pop || !team) return;
     var done = false, t = null;
-    try { done = sessionStorage.getItem('teamPopDone') === '1'; } catch (e) {}
-    function finish(){ done = true; pop.classList.remove('show'); try { sessionStorage.setItem('teamPopDone','1'); } catch (e) {} }
+    try { done = sessionStorage.getItem('teamPopDone2') === '1'; } catch (e) {}
+    function finish(){ done = true; pop.classList.remove('show'); try { sessionStorage.setItem('teamPopDone2','1'); } catch (e) {} }
     if (hasIO) {
       new IntersectionObserver(function(entries){
         clearTimeout(t);
@@ -1736,7 +1741,7 @@
       }, { rootMargin: '-35% 0px -35% 0px' }).observe(team);   // when the team section fills the middle of the screen, on any size
     }
     document.getElementById('teamPopClose').addEventListener('click', finish);
-    document.getElementById('teamPopGo').addEventListener('click', finish);   // opens their email app
+    document.getElementById('teamPopGo').addEventListener('click', finish);   // the link scrolls to the contact form (and flashes it)
   })();
 
   /* ---- Newsletter box: slides in while Applications or Volunteer is on screen ---- */
@@ -2361,6 +2366,21 @@
   function halt(){ clearInterval(t); t=0; }
   box.addEventListener('mouseenter',function(){hover=true;}); box.addEventListener('mouseleave',function(){hover=false;});
   if('IntersectionObserver' in window){ new IntersectionObserver(function(en){ en[0].isIntersecting ? run() : halt(); }).observe(box); } else run();
+})();
+/* Hero: rotate the headline */
+(function(){
+  var h=document.getElementById('heroLines'); if(!h) return;
+  var sl=[].slice.call(h.querySelectorAll('.hl')), i=0, t=0;
+  if(sl.length<2 || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  function next(){
+    var a=sl[i]; i=(i+1)%sl.length; var b=sl[i];
+    a.classList.remove('on'); a.classList.add('out'); a.setAttribute('aria-hidden','true');
+    setTimeout(function(){ a.classList.remove('out'); }, 800);
+    b.classList.add('on'); b.removeAttribute('aria-hidden');
+  }
+  function run(){ if(!t) t=setInterval(next,5000); }
+  function halt(){ clearInterval(t); t=0; }
+  if('IntersectionObserver' in window){ new IntersectionObserver(function(en){ en[0].isIntersecting ? run() : halt(); }).observe(h); } else run();
 })();
 </script>
 
