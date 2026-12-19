@@ -449,12 +449,6 @@
     font-size:.72rem;font-weight:500;color:rgba(255,248,240,.7);}
   .sc-stop:nth-child(2){left:0;}.sc-stop:nth-child(3){left:25%;}.sc-stop:nth-child(4){left:50%;}.sc-stop:nth-child(5){left:75%;}.sc-stop:nth-child(6){left:100%;}
   .sc-stop:nth-child(2) span{left:0;transform:none;}.sc-stop:nth-child(6) span{left:auto;right:0;transform:none;}
-  .sc-brick{position:absolute;top:-4px;left:0;width:22px;height:13px;margin-left:-11px;animation:travel 6s cubic-bezier(.5,0,.5,1) infinite;}
-  .sc-brick i{position:absolute;inset:0;border-radius:3px;background:var(--princeton-orange);animation:hop 1.2s ease-in-out infinite;}
-  .sc-brick i::before,.sc-brick i::after{content:'';position:absolute;top:-4px;width:6px;height:4px;border-radius:1px 1px 0 0;background:inherit;}
-  .sc-brick i::before{left:3px;}.sc-brick i::after{right:3px;}
-  @keyframes travel{0%,8%{left:0;opacity:1;}20%,30%{left:25%;}40%,50%{left:50%;}60%,70%{left:75%;}80%,94%{left:100%;opacity:1;}100%{left:100%;opacity:0;}}
-  @keyframes hop{0%,50%{transform:translateY(0);}75%{transform:translateY(-14px) rotate(-8deg);}100%{transform:translateY(0);}}
   @media (max-width:640px){
     .sc-stop span{display:none;}
     .sc-track{height:32px;}
@@ -1175,7 +1169,6 @@
         <span class="sc-stop"><span>High School</span></span>
         <span class="sc-stop"><span>Hidden LEGOs</span></span>
         <span class="sc-stop"><span>Today</span></span>
-        <span class="sc-brick"><i></i></span>
       </span>
       <span class="sc-play"><svg class="icon"><use href="#i-chevron"/></svg></span>
     </button>
