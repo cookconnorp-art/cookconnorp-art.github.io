@@ -250,15 +250,36 @@
   .hero-sub{margin-top:1.75rem;max-width:50ch;font-size:1.13rem;color:rgba(255,248,240,.84);}
   .hero-actions{display:flex;flex-wrap:wrap;gap:0.8rem;margin-top:2.25rem;}
   .hero-art{flex:none;width:min(360px,34vw);}
-  .hero-art img{
-    width:100%;height:auto;
-    filter:drop-shadow(0 26px 28px rgba(15,10,30,.5));
-    animation:float 6s ease-in-out infinite;
-  }
+  /* 3D brick graduation cap: pull bricks off, drop them on studs, spin it.
+     The stage is wider than its slot so the arrow below still lines up with the middle of the cap. */
+  .cap-art{position:relative;display:flex;flex-direction:column;align-items:center;}
+  .cap-tools{display:flex;align-items:center;justify-content:center;gap:.4rem 1rem;flex-wrap:wrap;width:min(560px,41vw);position:relative;z-index:2;}
+  .cap-btn{display:inline-flex;align-items:center;gap:.45rem;min-height:40px;padding:.45rem 1rem;border-radius:999px;border:1px solid rgba(255,248,240,.32);
+    background:rgba(255,248,240,.08);color:var(--floral-white);font:600 .86rem/1 var(--sans);cursor:pointer;transition:background .2s ease,border-color .2s ease;}
+  .cap-btn:hover{background:rgba(255,248,240,.16);border-color:var(--jasmine);}
+  .cap-btn .icon{width:16px;height:16px;}
+  .cap-btn[hidden],.cap-tools[hidden]{display:none;}
+  .cap-btn.pop{animation:cappop .5s var(--ease);}
+  @keyframes cappop{0%{opacity:0;transform:translateY(6px) scale(.92);}100%{opacity:1;transform:none;}}
+  .cap-hint{font-size:.8rem;line-height:1.35;color:rgba(255,248,240,.66);max-width:34ch;text-align:center;transition:opacity .4s ease;}
+  .cap-hint.gone{opacity:0;}
+  .cap-scene{position:relative;width:min(560px,41vw);aspect-ratio:5/4;touch-action:pan-y;cursor:grab;
+    -webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;}
+  .cap-scene.over{cursor:pointer;}
+  .cap-scene.holding,.cap-scene.spinning{cursor:grabbing;}
+  .cap-scene canvas{position:absolute;inset:0;width:100%!important;height:100%!important;display:block;opacity:0;transition:opacity .5s ease;}
+  .cap-scene.live canvas{opacity:1;}
+  .cap-still{position:absolute;left:18%;top:22%;width:64%;height:auto;filter:drop-shadow(0 26px 28px rgba(15,10,30,.5));transition:opacity .5s ease;animation:float 6s ease-in-out infinite;}
+  .cap-scene.live .cap-still{opacity:0;pointer-events:none;}
+  .cap-tools,.cap-scene{transform:translateX(var(--cap-shift,0px));}   /* nudged in if the screen edge is close */
   @keyframes float{0%,100%{transform:translateY(0);}50%{transform:translateY(-10px);}}
   @media (max-width:860px){
     .hero .wrap{flex-direction:column;align-items:flex-start;}
     .hero-art{width:min(280px,70vw);align-self:center;}
+    /* phones: just the old pile picture, no 3D (lighter to load) */
+    .cap-scene:not(.live){width:100%;aspect-ratio:auto;cursor:default;touch-action:auto;}
+    .cap-scene:not(.live) .cap-still{position:static;width:100%;}
+    .cap-scene.live,.cap-tools{width:min(520px,calc(100vw - 1.5rem));}
   }
 
   /* ---------- goal: bricks -> arrow -> graduates, with rising tuition ---------- */
@@ -596,113 +617,55 @@
   .card.active .dart-box .cash{animation:pulse 1.5s ease-in-out infinite;transform-origin:center;}
   @keyframes dropin{0%{transform:translateY(-6px) rotate(0);opacity:0;}15%{opacity:1;}70%{transform:translateY(34px) rotate(25deg);opacity:1;}80%,100%{transform:translateY(40px) rotate(25deg);opacity:0;}}
   @keyframes pulse{0%,100%{transform:scale(1);}50%{transform:scale(1.25);}}
-  /* 4 trophy */
-  .dart-trophy .cup{fill:var(--jasmine);stroke:var(--space-indigo);stroke-width:3;stroke-linejoin:round;}
-  .dart-trophy .handles{fill:none;stroke:var(--space-indigo);stroke-width:3;stroke-linecap:round;}
-  .dart-trophy .stem,.dart-trophy .base{fill:var(--princeton-orange);stroke:var(--space-indigo);stroke-width:3;}
-  .dart-trophy .stud{fill:var(--princeton-orange);stroke:var(--space-indigo);stroke-width:2;}
-  .dart-trophy .spark{fill:var(--princeton-orange);opacity:0;transform-origin:center;}
-  .card.active .dart-trophy .spark{animation:twinkle 1.2s ease-in-out infinite;}
-  .card.active .dart-trophy .s2{animation-delay:.3s;}.card.active .dart-trophy .s3{animation-delay:.6s;}
-  .card.active .dart-trophy .cup{animation:shine 1.2s ease-in-out infinite;}
+  /* 4 trophy: the 3D LEGO trophy, bobbing and sparkling when its step lights up */
+  .dart-trophy3d{position:relative;display:block;}
+  .dart-trophy3d img{position:absolute;left:50%;bottom:-8px;width:116px;height:auto;margin-left:-58px;
+    filter:drop-shadow(0 8px 10px rgba(57,47,90,.22));transform-origin:50% 100%;}
+  .dart-trophy3d .sparks{position:absolute;inset:0;width:100%;height:100%;overflow:visible;}
+  .dart-trophy3d .spark{fill:var(--princeton-orange);opacity:0;transform-origin:center;}
+  .card.active .dart-trophy3d .spark{animation:twinkle 1.2s ease-in-out infinite;}
+  .card.active .dart-trophy3d .s2{animation-delay:.3s;}.card.active .dart-trophy3d .s3{animation-delay:.6s;}
+  .card.active .dart-trophy3d img{animation:trophybob 1.6s ease-in-out infinite;}
+  @keyframes trophybob{0%,100%{transform:translateY(0) rotate(0);filter:drop-shadow(0 8px 10px rgba(57,47,90,.22));}
+    50%{transform:translateY(-6px) rotate(-3deg);filter:drop-shadow(0 14px 12px rgba(57,47,90,.18)) brightness(1.06);}}
   @keyframes twinkle{0%,100%{opacity:0;transform:scale(.4) rotate(0);}50%{opacity:1;transform:scale(1.1) rotate(45deg);}}
   @keyframes shine{0%,100%{filter:none;}50%{filter:brightness(1.12) drop-shadow(0 0 6px rgba(244,208,111,.9));}}
 
   @media (max-width:980px){ .donate-grid{grid-template-columns:1fr 1fr;} .donate-track{display:none;} }
   @media (max-width:560px){ .donate-grid{grid-template-columns:1fr;} }
-  /* ---------- what we accept: rotating carousel ---------- */
-  .accept-head{display:flex;align-items:flex-end;justify-content:space-between;gap:1rem 2rem;flex-wrap:wrap;margin-bottom:1.75rem;}
-  .accept-head h3{font-family:var(--serif);font-weight:400;font-size:clamp(1.7rem,3vw,2.2rem);}
-  .accept-hint{font-size:0.86rem;color:var(--ink-soft);display:inline-flex;align-items:center;gap:0.45rem;}
-  .accept-hint .dot{width:7px;height:7px;border-radius:50%;background:var(--princeton-orange);animation:blink 2s ease-in-out infinite;}
-  .accept-hint.paused .dot{animation:none;opacity:.35;}
-  @keyframes blink{0%,100%{opacity:1;}50%{opacity:.3;}}
+  /* ---------- what's in your closet: tick what your team has ---------- */
+  .closet{margin-top:clamp(3rem,6vw,4.5rem);}
+  .closet-head h3{font-family:var(--serif);font-weight:400;font-size:clamp(1.7rem,3vw,2.2rem);}
+  .closet-head p{margin-top:.35rem;color:var(--ink-soft);}
+  .closet-items{list-style:none;padding:0;margin:1.75rem 0 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1.1rem;}
+  .closet-item{position:relative;display:flex;flex-direction:column;height:100%;padding:.9rem .9rem 1.1rem;background:#fff;border:2px solid var(--line);
+    border-radius:var(--radius);cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;
+    box-shadow:0 2px 4px rgba(57,47,90,.06),0 14px 28px -16px rgba(57,47,90,.32);
+    transition:border-color .2s ease,background .2s ease,transform .25s var(--ease),box-shadow .25s var(--ease);}
+  .closet-item:hover{border-color:rgba(57,47,90,.35);transform:translateY(-3px);box-shadow:0 4px 8px rgba(57,47,90,.06),0 24px 40px -18px rgba(57,47,90,.42);}
+  .closet-item input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none;}
+  .ci-pic{position:relative;display:block;aspect-ratio:4/3;border-radius:12px;background:#fff;transition:background .2s ease;}
+  .ci-pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;mix-blend-mode:multiply;padding:12% 6% 2%;}
+  .ci-tick{position:absolute;right:0;top:0;width:34px;height:34px;border-radius:9px;background:#fff;border:2px solid var(--space-indigo);display:grid;place-items:center;box-shadow:0 4px 8px -3px rgba(57,47,90,.35);transition:background .2s ease,transform .25s var(--ease);}
+  .ci-tick svg{width:16px;height:16px;fill:none;stroke:var(--space-indigo);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;}
+  .ci-tick .y{display:none;}
+  .ci-name{display:block;margin-top:.7rem;font-family:var(--serif);font-size:1.4rem;line-height:1.1;}
+  .ci-desc{display:block;margin-top:.3rem;font-size:.86rem;line-height:1.5;color:var(--ink-soft);}
+  .closet-item:has(input:checked){border-color:var(--princeton-orange);background:#fff4e6;box-shadow:0 4px 8px rgba(255,136,17,.1),0 22px 38px -18px rgba(255,136,17,.55);}
+  .closet-item:has(input:checked) .ci-pic{background:#fff4e6;}
+  .closet-item:has(input:checked) .ci-tick{background:var(--princeton-orange);transform:scale(1.08);}
+  .closet-item:has(input:checked) .ci-tick .y{display:block;}
+  .closet-item:has(input:checked) .ci-tick .n{display:none;}
+  .closet-item:has(input:focus-visible){outline:3px solid var(--princeton-orange);outline-offset:3px;}
+  .closet-box{margin-top:1.5rem;display:flex;align-items:center;justify-content:space-between;gap:1rem 2rem;flex-wrap:wrap;
+    padding:1.2rem 1.4rem 1.2rem 1.6rem;border-radius:var(--radius);background:var(--space-indigo);color:var(--floral-white);
+    box-shadow:0 20px 40px -20px rgba(42,34,69,.65);}
+  .closet-box p{flex:1 1 280px;font-family:var(--serif);font-size:clamp(1.2rem,2vw,1.5rem);line-height:1.3;}
+  .closet-box p.bump{animation:boxbump .35s var(--ease);}
+  @keyframes boxbump{0%{transform:none;}40%{transform:translateY(-3px);}100%{transform:none;}}
+  @media (max-width:900px){ .closet-items{grid-template-columns:repeat(2,minmax(0,1fr));} }
+  @media (max-width:420px){ .closet-items{gap:.7rem;} .closet-item{padding:.7rem .7rem .9rem;} .ci-name{font-size:1.2rem;} .ci-desc{font-size:.8rem;} }
 
-  .accept-strip{
-    position:relative;overflow:hidden;
-    padding:14px 0 22px;
-    touch-action:pan-y;            /* up/down still scrolls the page; side to side moves the strip */
-    cursor:grab;user-select:none;-webkit-user-select:none;
-    -webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);
-            mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);
-  }
-  .accept-track{
-    display:flex;gap:18px;width:max-content;list-style:none;
-    padding-left:18px;
-    will-change:transform;
-  }
-  .accept-strip.dragging{cursor:grabbing;}
-  .accept-strip.dragging .accept-card{transition:none;}
-  .accept-card img,.accept-art .icon{-webkit-user-drag:none;pointer-events:none;}
-
-  .accept-card{
-    position:relative;flex:none;
-    width:250px;height:310px;border-radius:22px;overflow:hidden;
-    cursor:pointer;outline:none;
-    background:var(--tile-bg,var(--space-indigo));
-    box-shadow:0 14px 30px -20px rgba(42,34,69,.6);
-    transition:transform .35s var(--ease),box-shadow .35s var(--ease),opacity .35s ease,filter .35s ease;
-  }
-  /* LEGO-stud texture behind the illustration */
-  .accept-card::before{
-    content:'';position:absolute;inset:0;
-    background:radial-gradient(circle,var(--stud,rgba(255,248,240,.12)) 5px,transparent 6px) 0 0/30px 30px;
-  }
-  .accept-art{
-    position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
-    color:var(--tile-ink,var(--jasmine));
-    transition:transform .5s var(--ease);
-  }
-  .accept-art .icon{width:84px;height:84px;stroke-width:1.4;filter:drop-shadow(0 8px 14px rgba(0,0,0,.18));}
-  .accept-card img{
-    position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
-    transition:transform .6s var(--ease);
-  }
-  .accept-name{
-    position:absolute;left:14px;bottom:14px;z-index:2;
-    padding:0.45rem 0.85rem;border-radius:999px;
-    background:rgba(255,255,255,.94);color:var(--space-indigo);
-    font-size:0.86rem;font-weight:600;
-    box-shadow:0 6px 16px -8px rgba(0,0,0,.4);
-    transition:opacity .25s ease,transform .25s ease;
-  }
-  .accept-info{
-    position:absolute;inset:auto 0 0 0;z-index:3;
-    padding:1.4rem 1.3rem 1.3rem;
-    background:linear-gradient(180deg,rgba(42,34,69,0) 0%,rgba(42,34,69,.92) 28%,var(--indigo-deep) 100%);
-    color:var(--floral-white);
-    transform:translateY(102%);
-    transition:transform .4s var(--ease);
-  }
-  .accept-info h4{font-family:var(--serif);font-weight:400;font-size:1.6rem;line-height:1.1;margin:1.6rem 0 0.4rem;}
-  .accept-info p{font-size:0.88rem;line-height:1.5;color:rgba(255,248,240,.82);}
-
-  /* the card under the cursor opens; the others step back a little */
-  .accept-strip:hover .accept-card{opacity:.6;filter:saturate(.7);}
-  .accept-strip .accept-card:hover,
-  .accept-strip .accept-card:focus-visible,
-  .accept-strip .accept-card.is-open{
-    opacity:1;filter:none;
-    transform:translateY(-8px);
-    box-shadow:0 26px 40px -22px rgba(255,136,17,.75);
-  }
-  .accept-card:focus-visible{box-shadow:0 0 0 3px var(--princeton-orange),0 26px 40px -22px rgba(255,136,17,.75);}
-  .accept-card:hover .accept-info,.accept-card:focus-visible .accept-info,.accept-card.is-open .accept-info{transform:none;}
-  .accept-card:hover .accept-name,.accept-card:focus-visible .accept-name,.accept-card.is-open .accept-name{opacity:0;transform:translateY(8px);}
-  .accept-card:hover .accept-art,.accept-card:focus-visible .accept-art,.accept-card.is-open .accept-art{transform:translateY(-34px) scale(.82);}
-  .accept-card:hover img,.accept-card:focus-visible img,.accept-card.is-open img{transform:scale(1.05);}
-
-  /* tile colours, cycling through the palette */
-  .accept-card:nth-child(4n+1){--tile-bg:var(--space-indigo);--tile-ink:var(--jasmine);}
-  .accept-card:nth-child(4n+2){--tile-bg:var(--princeton-orange);--tile-ink:var(--indigo-deep);--stud:rgba(255,255,255,.2);}
-  .accept-card:nth-child(4n+3){--tile-bg:var(--pearl-aqua);--tile-ink:var(--space-indigo);--stud:rgba(255,255,255,.35);}
-  .accept-card:nth-child(4n+4){--tile-bg:var(--jasmine);--tile-ink:var(--space-indigo);--stud:rgba(255,255,255,.35);}
-
-  @media (max-width:640px){
-    .accept-card{width:210px;height:270px;}
-    .accept-art .icon{width:68px;height:68px;}
-  }
-  /* (with reduced motion turned on, the strip does not move by itself, but can still be scrolled or swiped) */
 
   /* ---------- applications (soft jasmine panel) ---------- */
   .apply{
@@ -1024,8 +987,14 @@
           <a class="btn btn-ghost" href="#apply">Get notified</a>
         </div>
       </div>
-      <div class="hero-art" aria-hidden="true">
-        <img src="bricks-scholarships-site/cookconnorp-art.github.io-main/lego-bricks.webp" onerror="this.onerror=null;this.src='bricks-scholarships-site/cookconnorp-art.github.io-main/lego-bricks.png'" alt="" width="900" height="600">
+      <div class="hero-art cap-art" id="capArt">
+        <div class="cap-tools" id="capTools" hidden>
+          <button type="button" class="cap-btn" id="capToggle" hidden><svg class="icon"><use href="#i-cap"/></svg><span>Build the cap</span></button>
+          <p class="cap-hint" id="capHint">Play with the bricks: drop one on another to snap it on. Drag the background to spin.</p>
+        </div>
+        <div class="cap-scene" id="capScene" role="img" aria-label="A pile of toy bricks that can be moved, snapped together and built into a graduation cap.">
+          <img class="cap-still" src="bricks-scholarships-site/cookconnorp-art.github.io-main/lego-bricks.webp" onerror="this.onerror=null;this.src='bricks-scholarships-site/cookconnorp-art.github.io-main/lego-bricks.png'" alt="" width="900" height="600">
+        </div>
       </div>
     </div>
   </header>
@@ -1313,16 +1282,14 @@
       </div>
       <div class="card reveal d3">
         <div class="dstep-top"><div class="step-num">4</div>
-          <svg class="dart dart-trophy" viewBox="0 0 96 72" aria-hidden="true">
-            <path class="cup" d="M34 8 H62 V26 a14 14 0 0 1 -28 0 Z"/>
-            <path class="handles" d="M34 13 H26 a7 7 0 0 0 8 13 M62 13 H70 a7 7 0 0 1 -8 13"/>
-            <rect class="stem" x="44" y="40" width="8" height="10"/>
-            <rect class="base" x="34" y="50" width="28" height="9" rx="2"/>
-            <rect class="stud" x="38" y="47" width="6" height="3" rx="1"/><rect class="stud" x="52" y="47" width="6" height="3" rx="1"/>
-            <path class="spark s1" d="M20 14 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2 Z"/>
-            <path class="spark s2" d="M78 30 l1.5 4 4 1.5 -4 1.5 -1.5 4 -1.5 -4 -4 -1.5 4 -1.5 Z"/>
-            <path class="spark s3" d="M74 6 l1.2 3 3 1.2 -3 1.2 -1.2 3 -1.2 -3 -3 -1.2 3 -1.2 Z"/>
-          </svg>
+          <span class="dart dart-trophy3d" aria-hidden="true">
+            <img src="assets/lego-trophy.webp" alt="" width="320" height="282">
+            <svg class="sparks" viewBox="0 0 96 72">
+              <path class="spark s1" d="M8 14 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2 Z"/>
+              <path class="spark s2" d="M88 34 l1.5 4 4 1.5 -4 1.5 -1.5 4 -1.5 -4 -4 -1.5 4 -1.5 Z"/>
+              <path class="spark s3" d="M84 4 l1.2 3 3 1.2 -3 1.2 -1.2 3 -1.2 -3 -3 -1.2 3 -1.2 Z"/>
+            </svg>
+          </span>
         </div>
         <h3>Receive a LEGO Trophy</h3>
         <p>Any good deed deserves a sign of respect, which we are happy to give to your team in the form of a LEGO Plaque.</p>
@@ -1331,67 +1298,26 @@
 
   </div>
 
-  <!-- What We Accept: rotating carousel.
-       To use a real photo on a card, add an image file with the name in its src
-       (for example accept-fll-boards.jpg) next to index.html. Until that file exists,
-       the card shows its illustrated tile instead. -->
-  <div class="wrap accept-head reveal">
-    <div>
-      <h3>Other items we will gladly accept</h3>
+  <!-- What's in your closet: visitors tick what their team has, and it starts the contact message for them -->
+  <div class="wrap closet" id="closet">
+    <div class="closet-head reveal">
+      <h3>What's in your closet?</h3>
+      <p>Tick whatever your team has. We'll start the message for you.</p>
     </div>
-    <p class="accept-hint" id="acceptHint"><span class="dot"></span><span id="acceptHintText">Hover over a card to pause and learn more</span></p>
-  </div>
-  <div class="accept-strip" id="acceptStrip" aria-label="Items we accept">
-    <ul class="accept-track" id="acceptTrack">
-      <li class="accept-card" tabindex="0">
-        <div class="accept-art"><svg class="icon"><use href="#i-board"/></svg></div>
-        <img src="bricks-scholarships-site/cookconnorp-art.github.io-main/accept-fll-boards.jpg" alt="" loading="lazy" onerror="this.remove()">
-        <span class="accept-name">FLL Boards</span>
-        <div class="accept-info"><h4>FLL Boards</h4><p>Retired challenge mats and the mission models built on them, whether they're still assembled or packed away in bins.</p></div>
-      </li>
-      <li class="accept-card" tabindex="0">
-        <div class="accept-art"><svg class="icon"><use href="#i-motor"/></svg></div>
-        <img src="bricks-scholarships-site/cookconnorp-art.github.io-main/accept-motors.jpg" alt="" loading="lazy" onerror="this.remove()">
-        <span class="accept-name">Motors</span>
-        <div class="accept-info"><h4>Motors</h4><p>Motors and sensors from any generation of LEGO robotics, along with the cables that go with them.</p></div>
-      </li>
-      <li class="accept-card" tabindex="0">
-        <div class="accept-art"><svg class="icon"><use href="#i-brick"/></svg></div>
-        <img src="bricks-scholarships-site/cookconnorp-art.github.io-main/accept-loose-bricks.jpg" alt="" loading="lazy" onerror="this.remove()">
-        <span class="accept-name">Loose Bricks</span>
-        <div class="accept-info"><h4>Loose Bricks</h4><p>Bins, bags, and buckets of loose pieces. Mixed, unsorted, and a little dusty is completely fine.</p></div>
-      </li>
-      <li class="accept-card" tabindex="0">
-        <div class="accept-art"><svg class="icon"><use href="#i-kit"/></svg></div>
-        <img src="bricks-scholarships-site/cookconnorp-art.github.io-main/accept-mindstorms.jpg" alt="" loading="lazy" onerror="this.remove()">
-        <span class="accept-name">Mindstorms Kits</span>
-        <div class="accept-info"><h4>Mindstorms Kits</h4><p>NXT, EV3, and SPIKE kits, complete or not, including the hubs and bricks that power them.</p></div>
-      </li>
-      <li class="accept-card" tabindex="0">
-        <div class="accept-art"><svg class="icon"><use href="#i-shapes"/></svg></div>
-        <img src="bricks-scholarships-site/cookconnorp-art.github.io-main/accept-game-pieces.jpg" alt="" loading="lazy" onerror="this.remove()">
-        <span class="accept-name">Game Pieces</span>
-        <div class="accept-info"><h4>Game Pieces</h4><p>Mission models and game elements from past seasons that would otherwise sit in storage.</p></div>
-      </li>
-      <li class="accept-card" tabindex="0">
-        <div class="accept-art"><svg class="icon"><use href="#i-box"/></svg></div>
-        <img src="bricks-scholarships-site/cookconnorp-art.github.io-main/accept-partial-sets.jpg" alt="" loading="lazy" onerror="this.remove()">
-        <span class="accept-name">Partial Sets</span>
-        <div class="accept-info"><h4>Partial Sets</h4><p>Whether it comes from a former team or is personal, partial and complete sets are more than welcome!</p></div>
-      </li>
-      <li class="accept-card" tabindex="0">
-        <div class="accept-art"><svg class="icon"><use href="#i-chip"/></svg></div>
-        <img src="bricks-scholarships-site/cookconnorp-art.github.io-main/accept-electronics.jpg" alt="" loading="lazy" onerror="this.remove()">
-        <span class="accept-name">Electronics</span>
-        <div class="accept-info"><h4>Electronics</h4><p>Wires, cables, controllers, batteries, chargers, and other robotics electronics, even if they aren't LEGO.</p></div>
-      </li>
-      <li class="accept-card" tabindex="0">
-        <div class="accept-art"><svg class="icon"><use href="#i-laptop"/></svg></div>
-        <img src="bricks-scholarships-site/cookconnorp-art.github.io-main/accept-laptops.jpg" alt="" loading="lazy" onerror="this.remove()">
-        <span class="accept-name">Laptops</span>
-        <div class="accept-info"><h4>Laptops</h4><p>Old Team / School laptops and computers that have been replaced or retired.</p></div>
-      </li>
+    <ul class="closet-items reveal" id="closetItems">
+      <li><label class="closet-item"><input type="checkbox" value="FLL Boards" aria-describedby="ci0"><span class="ci-pic"><img src="assets/item-fll-boards.webp" alt="" width="640" height="380" loading="lazy"><span class="ci-tick" aria-hidden="true"><svg viewBox="0 0 20 20"><path class="n" d="M10 4v12M4 10h12"/><path class="y" d="m4 11 4 4 8-10"/></svg></span></span><span class="ci-name">FLL Boards</span><span class="ci-desc" id="ci0">Retired challenge mats and the mission models built on them, whether they're still assembled or packed away in bins.</span></label></li>
+      <li><label class="closet-item"><input type="checkbox" value="Mindstorms Kits" aria-describedby="ci1"><span class="ci-pic"><img src="assets/item-mindstorms.webp" alt="" width="640" height="443" loading="lazy"><span class="ci-tick" aria-hidden="true"><svg viewBox="0 0 20 20"><path class="n" d="M10 4v12M4 10h12"/><path class="y" d="m4 11 4 4 8-10"/></svg></span></span><span class="ci-name">Mindstorms Kits</span><span class="ci-desc" id="ci1">NXT, EV3, and SPIKE kits, complete or not, including the hubs and bricks that power them.</span></label></li>
+      <li><label class="closet-item"><input type="checkbox" value="Loose Bricks" aria-describedby="ci2"><span class="ci-pic"><img src="assets/item-loose-bricks.webp" alt="" width="640" height="469" loading="lazy"><span class="ci-tick" aria-hidden="true"><svg viewBox="0 0 20 20"><path class="n" d="M10 4v12M4 10h12"/><path class="y" d="m4 11 4 4 8-10"/></svg></span></span><span class="ci-name">Loose Bricks</span><span class="ci-desc" id="ci2">Bins, bags, and buckets of loose pieces. Mixed, unsorted, and a little dusty is completely fine.</span></label></li>
+      <li><label class="closet-item"><input type="checkbox" value="Motors" aria-describedby="ci3"><span class="ci-pic"><img src="assets/item-motors.webp" alt="" width="640" height="640" loading="lazy"><span class="ci-tick" aria-hidden="true"><svg viewBox="0 0 20 20"><path class="n" d="M10 4v12M4 10h12"/><path class="y" d="m4 11 4 4 8-10"/></svg></span></span><span class="ci-name">Motors</span><span class="ci-desc" id="ci3">Motors and sensors from any generation of LEGO robotics, along with the cables that go with them.</span></label></li>
+      <li><label class="closet-item"><input type="checkbox" value="Game Pieces" aria-describedby="ci4"><span class="ci-pic"><img src="assets/item-game-pieces.webp" alt="" width="640" height="512" loading="lazy"><span class="ci-tick" aria-hidden="true"><svg viewBox="0 0 20 20"><path class="n" d="M10 4v12M4 10h12"/><path class="y" d="m4 11 4 4 8-10"/></svg></span></span><span class="ci-name">Game Pieces</span><span class="ci-desc" id="ci4">Mission models and game elements from past seasons that would otherwise sit in storage.</span></label></li>
+      <li><label class="closet-item"><input type="checkbox" value="Partial Sets" aria-describedby="ci5"><span class="ci-pic"><img src="assets/item-partial-sets.webp" alt="" width="640" height="476" loading="lazy"><span class="ci-tick" aria-hidden="true"><svg viewBox="0 0 20 20"><path class="n" d="M10 4v12M4 10h12"/><path class="y" d="m4 11 4 4 8-10"/></svg></span></span><span class="ci-name">Partial Sets</span><span class="ci-desc" id="ci5">Whether it comes from a former team or is personal, partial and complete sets are more than welcome!</span></label></li>
+      <li><label class="closet-item"><input type="checkbox" value="Electronics" aria-describedby="ci6"><span class="ci-pic"><img src="assets/item-electronics.webp" alt="" width="640" height="422" loading="lazy"><span class="ci-tick" aria-hidden="true"><svg viewBox="0 0 20 20"><path class="n" d="M10 4v12M4 10h12"/><path class="y" d="m4 11 4 4 8-10"/></svg></span></span><span class="ci-name">Electronics</span><span class="ci-desc" id="ci6">Wires, cables, controllers, batteries, chargers, and other robotics electronics, even if they aren't LEGO.</span></label></li>
+      <li><label class="closet-item"><input type="checkbox" value="Laptops" aria-describedby="ci7"><span class="ci-pic"><img src="assets/item-laptops.webp" alt="" width="500" height="500" loading="lazy"><span class="ci-tick" aria-hidden="true"><svg viewBox="0 0 20 20"><path class="n" d="M10 4v12M4 10h12"/><path class="y" d="m4 11 4 4 8-10"/></svg></span></span><span class="ci-name">Laptops</span><span class="ci-desc" id="ci7">Old Team / School laptops and computers that have been replaced or retired.</span></label></li>
     </ul>
+    <div class="closet-box reveal">
+      <p id="closetText" aria-live="polite">Your box is empty. Not sure what you have? Get in touch anyway.</p>
+      <a class="btn btn-primary" href="#contact" id="closetGo" data-interest="Donating bricks">Tell us about it <svg class="icon"><use href="#i-arrow"/></svg></a>
+    </div>
   </div>
 </section>
 
@@ -2114,137 +2040,22 @@
   window.addEventListener('load', setupBios);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(setupBios);
 
-  /* ---- what we accept: endless carousel ----
-     Moves by itself, pauses while the cursor is over it, and can be pushed
-     side to side with a trackpad, Shift + mouse wheel, by dragging, or by swiping. */
+  /* ---- what's in your closet: ticked items fill the box and start the contact message ---- */
   (function(){
-    var strip = document.getElementById('acceptStrip');
-    var track = document.getElementById('acceptTrack');
-    if (!strip || !track) return;
-    var hint = document.getElementById('acceptHint');
-    var hintText = document.getElementById('acceptHintText');
-    var touchOnly = window.matchMedia('(hover: none)').matches;
-    if (hintText) hintText.textContent = touchOnly ? 'Swipe to browse, tap a card to learn more' : '';
-
-    // a second copy of the cards makes the loop seamless; it is hidden from screen readers and Tab
-    var originals = Array.prototype.slice.call(track.children);
-    originals.forEach(function(card){
-      var copy = card.cloneNode(true);
-      copy.setAttribute('aria-hidden', 'true');
-      copy.setAttribute('data-clone', '');
-      copy.setAttribute('tabindex', '-1');
-      track.appendChild(copy);
+    var list = document.getElementById('closetItems'), text = document.getElementById('closetText'), go = document.getElementById('closetGo');
+    if (!list || !text || !go) return;
+    var auto = '';                                     // the message we wrote; never overwrite what a visitor typed
+    function picked(){ return [].slice.call(list.querySelectorAll('input:checked')).map(function(i){ return i.value; }); }
+    function join(a){ return a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]; }
+    list.addEventListener('change', function(){
+      var p = picked();
+      text.textContent = p.length ? 'In your box: ' + join(p) + '.' : 'Your box is empty. Not sure what you have? Get in touch anyway.';
+      text.classList.remove('bump'); void text.offsetWidth; text.classList.add('bump');
     });
-    var firstCopy = track.children[originals.length];
-
-    var SPEED = 45;             // pixels per second when moving by itself
-    var offset = 0, velocity = 0, period = 1;
-    var hovering = false, focused = false, drag = null, suppressClick = false;
-
-    function measure(){ period = Math.max(1, firstCopy.offsetLeft - originals[0].offsetLeft); }
-    measure();
-    window.addEventListener('resize', measure);
-    window.addEventListener('load', measure);
-
-    function isPaused(){ return hovering || focused || drag || strip.classList.contains('paused') || reduceMotion; }
-    function setHint(){ if (hint) hint.classList.toggle('paused', isPaused() && !reduceMotion); }
-
-    var last = null;
-    function frame(t){
-      var dt = last === null ? 0 : Math.min(0.05, (t - last) / 1000);
-      last = t;
-      if (!drag) {
-        if (!isPaused()) offset += SPEED * dt;
-        if (Math.abs(velocity) > 0.5) {            // glide after a swipe or flick, then settle
-          offset += velocity * dt;
-          velocity *= Math.pow(0.04, dt);
-        } else velocity = 0;
-      }
-      offset = ((offset % period) + period) % period;
-      track.style.transform = 'translate3d(' + (-offset) + 'px,0,0)';
-      requestAnimationFrame(frame);
-    }
-    requestAnimationFrame(frame);
-
-    // trackpad side-to-side, or Shift + mouse wheel
-    strip.addEventListener('wheel', function(e){
-      var dx = e.deltaX;
-      if (!dx && e.shiftKey) dx = e.deltaY;
-      if (!dx || Math.abs(dx) < Math.abs(e.shiftKey ? 0 : e.deltaY)) return;   // mostly up/down: let the page scroll
-      e.preventDefault();
-      if (e.deltaMode === 1) dx *= 16;
-      offset += dx;
-      velocity = 0;
-    }, { passive: false });
-
-    // drag with the mouse, or swipe with a finger
-    strip.addEventListener('pointerdown', function(e){
-      if (e.button !== 0) return;
-      drag = { x: e.clientX, y: e.clientY, start: offset, lastX: e.clientX, lastT: e.timeStamp, v: 0, moved: false, id: e.pointerId };
-      velocity = 0;
-    });
-    strip.addEventListener('pointermove', function(e){
-      if (!drag || e.pointerId !== drag.id) return;
-      var dx = e.clientX - drag.x;
-      if (!drag.moved) {
-        if (Math.abs(dx) < 6) return;
-        if (Math.abs(e.clientY - drag.y) > Math.abs(dx)) { drag = null; return; }   // vertical: it's a page scroll
-        drag.moved = true;
-        strip.classList.add('dragging');
-        try { strip.setPointerCapture(e.pointerId); } catch (err) {}
-      }
-      offset = drag.start - dx;
-      var dt = (e.timeStamp - drag.lastT) / 1000;
-      if (dt > 0) drag.v = -(e.clientX - drag.lastX) / dt;
-      drag.lastX = e.clientX; drag.lastT = e.timeStamp;
-    });
-    function endDrag(e){
-      if (!drag) return;
-      if (drag.moved) {
-        suppressClick = true;
-        setTimeout(function(){ suppressClick = false; }, 0);
-        velocity = Math.max(-2500, Math.min(2500, drag.v));
-        if (e && e.timeStamp - drag.lastT > 80) velocity = 0;   // held still before letting go: no glide
-      }
-      strip.classList.remove('dragging');
-      drag = null;
-      setHint();
-    }
-    strip.addEventListener('pointerup', endDrag);
-    strip.addEventListener('pointercancel', endDrag);
-    strip.addEventListener('lostpointercapture', function(){ if (drag && drag.moved) endDrag(); });
-
-    strip.addEventListener('mouseenter', function(){ hovering = true; setHint(); });
-    strip.addEventListener('mouseleave', function(){ hovering = false; setHint(); });
-    strip.addEventListener('focusin', function(){ focused = true; setHint(); });
-    strip.addEventListener('focusout', function(){ focused = false; setHint(); });
-
-    function closeAll(){
-      track.querySelectorAll('.accept-card.is-open').forEach(function(c){ c.classList.remove('is-open'); });
-      strip.classList.remove('paused');
-      setHint();
-    }
-    // phones have no hover: a tap opens a card and pauses, a second tap or a tap elsewhere resumes
-    track.addEventListener('click', function(e){
-      if (suppressClick) { e.preventDefault(); return; }
-      var card = e.target.closest('.accept-card');
-      if (!card || !touchOnly) return;
-      var wasOpen = card.classList.contains('is-open');
-      closeAll();
-      if (!wasOpen) { card.classList.add('is-open'); strip.classList.add('paused'); setHint(); }
-    }, true);
-    document.addEventListener('click', function(e){ if (!strip.contains(e.target)) closeAll(); });
-    document.addEventListener('keydown', function(e){
-      if (e.key === 'Escape') { closeAll(); if (strip.contains(document.activeElement)) document.activeElement.blur(); }
-    });
-    // keyboard: keep the focused card in view
-    strip.addEventListener('focusin', function(e){
-      var card = e.target.closest('.accept-card');
-      if (!card) return;
-      var r = card.getBoundingClientRect(), s = strip.getBoundingClientRect();
-      if (r.left < s.left + 40) offset -= (s.left + 40 - r.left);
-      else if (r.right > s.right - 40) offset += (r.right - (s.right - 40));
-      strip.scrollLeft = 0;
+    go.addEventListener('click', function(){
+      var p = picked(), msg = document.querySelector('#contactForm textarea[name="message"]');
+      if (!msg || !p.length) return;
+      if (!msg.value || msg.value === auto) msg.value = auto = 'Hi! Our team would like to donate: ' + join(p) + '.';
     });
   })();
 
@@ -2381,6 +2192,302 @@
   function run(){ if(!t) t=setInterval(next,5000); }
   function halt(){ clearInterval(t); t=0; }
   if('IntersectionObserver' in window){ new IntersectionObserver(function(en){ en[0].isIntersecting ? run() : halt(); }).observe(h); } else run();
+})();
+/* ==========================================================================
+   Hero: a graduation cap made of 3D bricks (three.js, loaded after the page).
+   Grab a brick to pull it off, drop it anywhere and it snaps onto the studs
+   underneath; drag the background to spin; double-click a brick to turn it.
+   Units: 1 = one stud; heights are counted in plates (3 plates = 1 brick).
+   ========================================================================== */
+(function(){
+  var sceneEl = document.getElementById('capScene'), tools = document.getElementById('capTools');
+  var toggle = document.getElementById('capToggle'), hint = document.getElementById('capHint');
+  if (!sceneEl || !tools || !toggle) return;
+  var THREE_SRC = 'assets/three.min.js', THREE_CDN = 'https://cdnjs.cloudflare.com/ajax/libs/three.js/r150/three.min.js';
+  var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function load(src){ return new Promise(function(ok, no){ var s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); }); }
+  function webgl(){ try { var c = document.createElement('canvas'); return !!(window.WebGLRenderingContext && (c.getContext('webgl') || c.getContext('experimental-webgl'))); } catch (e) { return false; } }
+
+  function start(){
+    var T = window.THREE, P = 0.4;
+    // the old pile's colours; each visit picks one main colour and one accent at random
+    var PILE = { orange:'#f5871f', white:'#f3f2ee', blue:'#2a8ad6' };
+    var PAIRS = [['orange','blue'], ['orange','white'], ['blue','orange'], ['blue','white'], ['white','orange'], ['white','blue']];
+    var pair = PAIRS[Math.floor(Math.random() * PAIRS.length)];
+    var COLORS = { main: PILE[pair[0]], accent: PILE[pair[1]] };
+
+    /* ---- brick shapes (one geometry per size, shared) ---- */
+    var geoCache = {}, matCache = {};
+    function geometry(w, d, h){
+      var key = w + 'x' + d + 'x' + h; if (geoCache[key]) return geoCache[key];
+      var g = 0.035, b = 0.055, H = h * P, x = w / 2 - g - b, z = d / 2 - g - b, sh = new T.Shape();
+      sh.moveTo(-x, -z); sh.lineTo(x, -z); sh.lineTo(x, z); sh.lineTo(-x, z); sh.closePath();
+      var body = new T.ExtrudeGeometry(sh, { depth: H - 2 * b, bevelEnabled: true, bevelSize: b, bevelThickness: b, bevelSegments: 3 });
+      body.rotateX(-Math.PI / 2); body.translate(0, b - H / 2, 0);
+      var parts = [body.index ? body.toNonIndexed() : body];
+      var prof = [[0.30, 0], [0.30, 0.15], [0.285, 0.18], [0.26, 0.195], [0, 0.195]].map(function(q){ return new T.Vector2(q[0], q[1]); });
+      for (var i = 0; i < w; i++) for (var j = 0; j < d; j++) {
+        var c = new T.LatheGeometry(prof, 20).toNonIndexed(); c.translate(i - w / 2 + 0.5, H / 2, j - d / 2 + 0.5); parts.push(c);
+      }
+      var n = 0; parts.forEach(function(q){ n += q.attributes.position.count; });
+      var pos = new Float32Array(n * 3), nor = new Float32Array(n * 3), o = 0;
+      parts.forEach(function(q){ pos.set(q.attributes.position.array, o); nor.set(q.attributes.normal.array, o); o += q.attributes.position.count * 3; });
+      var out = new T.BufferGeometry();
+      out.setAttribute('position', new T.BufferAttribute(pos, 3)); out.setAttribute('normal', new T.BufferAttribute(nor, 3));
+      out.computeBoundingSphere(); out.computeBoundingBox();
+      return geoCache[key] = out;
+    }
+    function material(c){
+      return matCache[c] = matCache[c] || new T.MeshPhysicalMaterial({ color: COLORS[c] || c, roughness: 0.34, clearcoat: 0.5, clearcoatRoughness: 0.25, envMapIntensity: 0.8 });
+    }
+
+    /* ---- the cap, in build order: [x, plate, z, width, depth, plates, colour] from the brick's corner ---- */
+    function capSpecs(){
+      // one solid colour for the cap; the accent is the button, the cord and the tassel
+      var b = [], ring = [[0, 0, 4, 2], [4, 0, 2, 2], [6, 0, 2, 4], [6, 4, 2, 2], [4, 6, 4, 2], [2, 6, 2, 2], [0, 4, 2, 4], [0, 2, 2, 2]];
+      for (var l = 0; l < 4; l++) ring.forEach(function(r){ var q = l % 2 ? [r[1], r[0], r[3], r[2]] : r; b.push([q[0] + 2, l * 3, q[1] + 2, q[2], q[3], 3, 'main']); });
+      for (var i = 0; i < 3; i++) for (var j = 0; j < 2; j++) b.push([i * 4, 12, j * 6, 4, 6, 1, 'main']);
+      for (j = 0; j < 3; j++) for (i = 0; i < 2; i++) b.push([i * 6, 13, j * 4, 6, 4, 1, 'main']);
+      b.push([5, 14, 5, 2, 2, 1, 'accent'], [7, 14, 6, 6, 1, 1, 'accent']);
+      b.push([12, 11, 6, 1, 1, 3, 'accent'], [12, 8, 6, 1, 1, 3, 'accent'], [12, 5, 6, 1, 1, 3, 'accent']);
+      return b;
+    }
+
+    /* ---- renderer, light, shadow ---- */
+    var r;
+    try { r = new T.WebGLRenderer({ alpha: true, antialias: true }); } catch (e) { return false; }
+    r.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    r.shadowMap.enabled = true; r.shadowMap.type = T.PCFSoftShadowMap; r.toneMapping = T.NoToneMapping;
+    if ('outputColorSpace' in r) r.outputColorSpace = T.SRGBColorSpace; else r.outputEncoding = T.sRGBEncoding;
+    var scene = new T.Scene(), room = new T.Scene();
+    room.background = new T.Color('#8f9fb0');
+    function panel(x, y, z, w, h, v){ var m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ color: new T.Color(v, v, v), side: T.DoubleSide })); m.position.set(x, y, z); m.lookAt(0, 0, 0); room.add(m); }
+    panel(0, 9, 0, 9, 9, 3.2); panel(-9, 4, 5, 6, 6, 2.4); panel(9, 3, 2, 3, 8, 1.6); panel(0, -9, 0, 20, 20, 0.5);
+    var pm = new T.PMREMGenerator(r); scene.environment = pm.fromScene(room, 0.03).texture; pm.dispose();
+    var sun = new T.DirectionalLight('#fff4e2', 2.1); sun.position.set(-6, 24, 13); sun.castShadow = true;
+    sun.shadow.mapSize.set(2048, 2048); sun.shadow.radius = 5; sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.03;
+    Object.assign(sun.shadow.camera, { left: -17, right: 17, top: 17, bottom: -17, near: 1, far: 60 });
+    var rim = new T.DirectionalLight('#ffb36b', 0.9); rim.position.set(14, 8, -12);           // warm edge light, like the hero's orange glow
+    scene.add(sun, rim, new T.HemisphereLight('#ffffff', '#6f5fa8', 0.85));
+    var floor = new T.Mesh(new T.PlaneGeometry(120, 120), new T.ShadowMaterial({ color: '#0d0820', opacity: 0.42 }));
+    floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
+    var hitFloor = new T.Mesh(new T.PlaneGeometry(200, 200), new T.MeshBasicMaterial({ visible: false }));
+    hitFloor.rotation.x = -Math.PI / 2; scene.add(hitFloor);
+    var cam = new T.OrthographicCamera(-1, 1, 1, -1, 0.1, 200);
+
+    /* ---- bricks: each knows its size, its spot now (corner x/z, plate y, turned?) and its home in the cap ---- */
+    var OFF = 6, LIMIT = 11;                                  // cap is centred on the origin; bricks stay within LIMIT studs of it
+    var bricks = capSpecs().map(function(s, i){
+      var m = new T.Mesh(geometry(s[3], s[4], s[5]), material(s[6])); m.castShadow = m.receiveShadow = true; scene.add(m);
+      var b = { i: i, m: m, w: s[3], d: s[4], h: s[5], x: s[0], y: s[1], z: s[2], t: 0, home: { x: s[0], y: s[1], z: s[2] }, tw: null, rot: 0 };
+      m.userData.b = b; place(b); return b;
+    });
+    var meshes = bricks.map(function(b){ return b.m; });
+    function W(b){ return b.t ? b.d : b.w; }
+    function D(b){ return b.t ? b.w : b.d; }
+    function centre(b, x, y, z, t){                       // world position of a brick's middle at a given spot
+      var w = t ? b.d : b.w, d = t ? b.w : b.d;
+      return new T.Vector3(x + w / 2 - OFF, (y + b.h / 2) * P, z + d / 2 - OFF);
+    }
+    function place(b){ b.m.position.copy(centre(b, b.x, b.y, b.z, b.t)); b.m.rotation.y = b.t ? Math.PI / 2 : 0; b.rot = b.m.rotation.y; }
+    function overlaps(ax, az, aw, ad, o){ return ax < o.x + W(o) && o.x < ax + aw && az < o.z + D(o) && o.z < az + ad; }
+    /* where a brick lands if let go over (x, z): on the studs of the highest brick underneath, or on the table */
+    function landing(b, x, z, t){
+      var w = t ? b.d : b.w, d = t ? b.w : b.d, top = 0;
+      bricks.forEach(function(o){ if (o !== b && !o.out && overlaps(x, z, w, d, o)) top = Math.max(top, o.y + o.h); });
+      return top;
+    }
+    function clampSpot(b, x, z, t){
+      var w = t ? b.d : b.w, d = t ? b.w : b.d;
+      return [Math.max(OFF - LIMIT, Math.min(OFF + LIMIT - w, x)), Math.max(OFF - LIMIT, Math.min(OFF + LIMIT - d, z))];
+    }
+    function atHome(b){ return b.x === b.home.x && b.y === b.home.y && b.z === b.home.z && !b.t; }
+    function allHome(){ return bricks.every(atHome); }
+
+    /* ---- moving bricks: a short hop from where they are to where they're going ---- */
+    var raf = 0, last = 0, seen = true;
+    function hop(b, delay, dur, height){
+      var to = centre(b, b.x, b.y, b.z, b.t);
+      b.tw = { from: b.m.position.clone(), to: to, r0: b.m.rotation.y, r1: b.t ? Math.PI / 2 : 0, spin: (Math.random() - .5) * 2.4,
+               t: -(delay || 0), dur: still ? 0.001 : (dur || 0.6), arc: still ? 0 : (height == null ? 3 : height) };
+      wake();
+    }
+    function ease(t){ return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
+
+    /* ---- break apart / build back ---- */
+    function scatter(animate){
+      // bigger pieces tend to land first, and each brick tries a few spots and takes a low one near the middle,
+      // so it ends up as a loose, low heap rather than a tower
+      var order = bricks.map(function(b){ return [b.w * b.d * (0.5 + Math.random()), b]; }).sort(function(p, q){ return q[0] - p[0]; }).map(function(p){ return p[1]; });
+      order.forEach(function(b){ b.out = true; });                    // lift everything off, then drop them one by one
+      order.forEach(function(b, k){
+        var best = null;
+        for (var tries = 0; tries < 12; tries++) {
+          var t = Math.random() < .5 ? 1 : 0, a = Math.random() * 6.283, dist = Math.sqrt(Math.random()) * 7.5;
+          var cx = OFF + Math.cos(a) * dist, cz = OFF + Math.sin(a) * dist, w = t ? b.d : b.w, d = t ? b.w : b.d;
+          var spot = clampSpot(b, Math.round(cx - w / 2), Math.round(cz - d / 2), t), y = landing(b, spot[0], spot[1], t);
+          var score = y + dist * 0.55 + Math.random() * 1.5;
+          if (!best || score < best.score) best = { score: score, x: spot[0], z: spot[1], t: t, y: y };
+        }
+        b.t = best.t; b.x = best.x; b.z = best.z; b.out = false; b.y = landing(b, b.x, b.z, b.t);
+        if (animate) hop(b, k * 0.012, 0.75, 2.5 + Math.random() * 3); else place(b);
+      });
+      label();
+    }
+    function build(stagger){
+      bricks.forEach(function(b, k){ b.x = b.home.x; b.y = b.home.y; b.z = b.home.z; b.t = 0; hop(b, k * (stagger == null ? 0.035 : stagger), 0.7, 4.5); });
+      label();
+    }
+    function label(){ toggle.querySelector('span').textContent = allHome() ? 'Break it apart' : 'Build the cap'; }
+    // the "Build the cap" button shows up a second after someone starts playing with the bricks
+    var offered = false;
+    function offer(){ if (offered) return; offered = true; setTimeout(function(){ label(); toggle.hidden = false; toggle.classList.add('pop'); }, 1000); }
+    toggle.addEventListener('click', function(){ if (allHome()) scatter(true); else build(); });
+
+    /* ---- camera: spin with yaw, zoom so everything stays in view ---- */
+    var yaw = 0.95, turn = 0, S = 13, at = new T.Vector3(0, 1.5, 0);
+    function frame(dt, snap){
+      var ext = 0, top = 0;
+      bricks.forEach(function(b){ var p = b.m.position; ext = Math.max(ext, Math.hypot(p.x, p.z) + Math.hypot(W(b), D(b)) / 2); top = Math.max(top, p.y); });
+      var wantS = Math.max(8.6, top * 0.95 + 3, Math.min(14.5, 8.6 + (ext - 8.6) * 1.15)), wantY = Math.min(3, 0.8 + top * 0.32);   // fit both width and height
+      var k = snap ? 1 : Math.min(1, dt * 3);
+      var moving = Math.abs(wantS - S) > 0.002 || Math.abs(wantY - at.y) > 0.002;
+      S += (wantS - S) * k; at.y += (wantY - at.y) * k;
+      var w = sceneEl.clientWidth, h = sceneEl.clientHeight, aspect = w / h, f = Math.max(S * h / w, S * 0.78);
+      cam.left = -f * aspect; cam.right = f * aspect; cam.top = f; cam.bottom = -f; cam.updateProjectionMatrix();
+      cam.position.set(Math.sin(yaw) * 46 + at.x, 25 + at.y, Math.cos(yaw) * 46 + at.z); cam.lookAt(at);
+      return moving;
+    }
+
+    /* ---- the loop: only runs while something is moving and the cap is on screen ---- */
+    var held = null, LIFT = 0.9;
+    function draw(now){
+      raf = 0; var dt = Math.min(0.05, (now - last) / 1000 || 0.016); last = now; var busy = false;
+      bricks.forEach(function(b){
+        var tw = b.tw; if (!tw) return;
+        tw.t += dt; busy = true;
+        if (tw.t < 0) return;
+        var u = Math.min(1, tw.t / tw.dur), e = ease(u), q = Math.min(1, e * 1.2);
+        b.m.position.set(tw.from.x + (tw.to.x - tw.from.x) * q, tw.from.y + (tw.to.y - tw.from.y) * e + Math.sin(Math.PI * e) * tw.arc, tw.from.z + (tw.to.z - tw.from.z) * q);
+        b.m.rotation.y = tw.r1 + (tw.r0 - tw.r1) * (1 - q) + tw.spin * Math.sin(Math.PI * q) * (tw.arc ? 1 : 0);
+        if (u >= 1) { b.tw = null; place(b); if (b.drop) { b.drop = 0; settle(b); } }
+      });
+      if (held) {                                             // the brick in your hand floats over where it will land
+        var b = held, goal = centre(b, held.gx, held.gy, held.gz, b.t); goal.y += LIFT;
+        b.m.position.lerp(goal, Math.min(1, dt * 18)); b.m.rotation.y += ((b.t ? Math.PI / 2 : 0) - b.m.rotation.y) * Math.min(1, dt * 14);
+        if (b.m.position.distanceTo(goal) > 0.01) busy = true;
+      }
+      if (!grabView && Math.abs(turn) > 0.002) { yaw += turn * dt; turn *= Math.pow(0.05, dt); busy = true; }
+      if (bump) { bump = Math.max(0, bump - dt); busy = true; }
+      if (frame(dt)) busy = true;
+      r.render(scene, cam);
+      if (busy && seen) wake();
+    }
+    function wake(){ if (!raf) raf = requestAnimationFrame(draw); }
+    var bump = 0;
+    function settle(b){ bump = 0.12; }                       // tiny pause after a click-in so the motion reads
+
+    /* ---- pointer: grab a brick or spin the view ---- */
+    var ray = new T.Raycaster(), ndc = new T.Vector2(), grabView = null, downAt = null, lastTap = { b: null, t: 0 };
+    function aim(e){ var rc = sceneEl.getBoundingClientRect(); ndc.set((e.clientX - rc.left) / rc.width * 2 - 1, -(e.clientY - rc.top) / rc.height * 2 + 1); ray.setFromCamera(ndc, cam); }
+    function pick(e){ aim(e); var hit = ray.intersectObjects(meshes, false)[0]; return hit ? { b: hit.object.userData.b, p: hit.point } : null; }
+    function surface(e, skip){                                // the point under the pointer on anything but the held brick
+      aim(e); var list = meshes.filter(function(m){ return m !== skip; }); list.push(hitFloor);
+      var hit = ray.intersectObjects(list, false)[0]; return hit ? hit.point : null;
+    }
+    function aimHeld(e){
+      var p = surface(e, held.m); if (!p) return;
+      var cx = p.x + OFF - held.off.x, cz = p.z + OFF - held.off.z;
+      var spot = clampSpot(held, Math.round(cx - W(held) / 2), Math.round(cz - D(held) / 2), held.t);
+      held.gx = spot[0]; held.gz = spot[1];
+      held.gy = (spot[0] === held.x && spot[1] === held.z && held.t === held.t0) ? held.y : landing(held, spot[0], spot[1], held.t);   // dropped back in its own spot: slides back in
+      wake();
+    }
+    function dismissHint(){ if (hint) hint.classList.add('gone'); }
+
+    sceneEl.addEventListener('pointerdown', function(e){
+      if (e.button > 0) return;
+      var hit = pick(e);
+      sceneEl.setPointerCapture(e.pointerId);
+      downAt = { x: e.clientX, y: e.clientY, t: e.timeStamp, moved: false };
+      if (hit) {
+        held = hit.b; held.tw = null; held.drop = 0; held.t0 = held.t;   // can be caught even mid-hop
+        var c = held.m.position; held.off = { x: hit.p.x - c.x, z: hit.p.z - c.z };
+        held.gx = held.x; held.gy = held.y; held.gz = held.z;
+        sceneEl.classList.add('holding'); dismissHint(); offer(); wake();
+      } else {
+        grabView = { x: e.clientX, t: e.timeStamp }; turn = 0; sceneEl.classList.add('spinning'); offer();
+      }
+    });
+    sceneEl.addEventListener('pointermove', function(e){
+      if (downAt && Math.hypot(e.clientX - downAt.x, e.clientY - downAt.y) > 6) downAt.moved = true;
+      if (held) { aimHeld(e); return; }
+      if (grabView) {
+        var d = (e.clientX - grabView.x) * -0.008; yaw += d;
+        turn = d / Math.max(0.008, (e.timeStamp - grabView.t) / 1000); grabView = { x: e.clientX, t: e.timeStamp };
+        if (downAt && downAt.moved) dismissHint(); wake(); return;
+      }
+      if (e.pointerType === 'mouse') sceneEl.classList.toggle('over', !!pick(e));
+    });
+    function release(e){
+      if (held) {
+        var b = held; held = null; sceneEl.classList.remove('holding');
+        var tapped = downAt && !downAt.moved;
+        if (tapped && lastTap.b === b && e.timeStamp - lastTap.t < 380) {          // double-click: turn the brick a quarter
+          b.t = b.t ? 0 : 1;
+          var c = b.m.position, spot = clampSpot(b, Math.round(c.x + OFF - W(b) / 2), Math.round(c.z + OFF - D(b) / 2), b.t);
+          b.x = spot[0]; b.z = spot[1]; b.y = landing(b, b.x, b.z, b.t); lastTap.b = null;
+        } else {
+          if (tapped) lastTap = { b: b, t: e.timeStamp };
+          b.x = b.gx; b.y = b.gy; b.z = b.gz;
+        }
+        b.drop = 1; hop(b, 0, 0.22, 0); label();
+      }
+      if (grabView) { grabView = null; turn = Math.max(-5, Math.min(5, turn)); sceneEl.classList.remove('spinning'); wake(); }
+      downAt = null;
+    }
+    sceneEl.addEventListener('pointerup', release);
+    sceneEl.addEventListener('pointercancel', release);
+    sceneEl.addEventListener('lostpointercapture', function(e){ if (held || grabView) release(e); });
+    sceneEl.addEventListener('pointerleave', function(){ sceneEl.classList.remove('over'); });
+    // on phones: a finger on a brick moves the brick instead of scrolling the page; elsewhere the page scrolls as usual
+    sceneEl.addEventListener('touchstart', function(e){
+      var t = e.touches[0]; if (t && e.touches.length === 1 && pick(t)) e.preventDefault();
+    }, { passive: false });
+    sceneEl.addEventListener('dragstart', function(e){ e.preventDefault(); });
+
+    /* ---- size, visibility, first build ---- */
+    function size(){
+      var w = sceneEl.clientWidth, h = sceneEl.clientHeight; if (!w || !h) return;
+      // keep the cap and its button on screen: if the stage would hang past the right edge, slide it left
+      var art = sceneEl.parentNode; art.style.setProperty('--cap-shift', '0px');
+      var over = sceneEl.getBoundingClientRect().right - (document.documentElement.clientWidth - 12);
+      if (over > 0) art.style.setProperty('--cap-shift', -Math.ceil(over) + 'px');
+      r.setSize(w, h, false); frame(0, true); wake();
+    }
+    sceneEl.appendChild(r.domElement);
+    new ResizeObserver(size).observe(sceneEl); window.addEventListener('resize', size);
+    scatter(false); size();                                   // it starts as a loose pile
+    new IntersectionObserver(function(en){ seen = en[0].isIntersecting; if (seen) wake(); }).observe(sceneEl);
+    requestAnimationFrame(function(){ r.render(scene, cam); sceneEl.classList.add('live'); tools.hidden = false; label(); });
+    window.__cap = { bricks: bricks, allHome: allHome, toScreen: function(v){       // handy when checking the page
+      var q = v.clone().project(cam), rc = sceneEl.getBoundingClientRect(); return [rc.left + (q.x + 1) / 2 * rc.width, rc.top + (1 - q.y) / 2 * rc.height]; } };
+    return true;
+  }
+
+  var phone = window.matchMedia('(max-width: 860px)'), started = false;
+  function go(){
+    if (phone.matches) {                                       // phones keep the light pile picture; start later only if the window widens
+      if (phone.addEventListener) phone.addEventListener('change', function(){ if (!phone.matches) go(); });
+      return;
+    }
+    if (started) return; started = true;
+    if (!webgl()) return;                                      // no 3D on this device: the still picture of the pile stays
+    var ready = window.THREE ? Promise.resolve() : load(THREE_SRC).catch(function(){ return load(THREE_CDN); });
+    ready.then(function(){ if (window.THREE) start(); }).catch(function(){});
+  }
+  if (document.readyState === 'complete') go(); else window.addEventListener('load', go);
 })();
 </script>
 
